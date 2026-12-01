@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>BNM CIE Day 1 · Procurement · Agent Build Lab</title>
+<style>
+:root{
+--jade:#1B365D; --jade2:#2C5A8C; --jade-l:#E6ECF4; --ink:#1B1B1B; --mut:#616161; --line:#E0E0E0;
+--bg:#F3F5F6; --card:#FFFFFF; --ok:#2E7D32; --ok-l:#E8F5E9; --warn:#8A5A00; --warn-l:#FFF4CE;
+--ms:#0F6CBD; --cs:#5B2EBF; --cs-l:#F1ECFC; --xl:#107C41; --ol:#0F6CBD;
+}
+@media (prefers-color-scheme: dark){ :root{ --bg:#F3F5F6; } }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--jade);color:#fff}
+.topbar h1{font-size:17px;margin:0;font-weight:600}
+.topbar .sub{font-size:13px;opacity:.85}
+.topbar .sp{flex:1}
+.modes{display:flex;background:rgba(255,255,255,.15);border-radius:8px;padding:3px}
+.modes button{border:0;background:transparent;color:#fff;padding:7px 16px;border-radius:6px;font-size:14px;cursor:pointer;font-weight:600}
+.modes button.on{background:#fff;color:var(--jade)}
+/* ================= PRESENTER ================= */
+#present{height:calc(100vh - 54px);display:flex;flex-direction:column}
+#present.hidden,#learn.hidden{display:none}
+#stageWrap{flex:1;position:relative;overflow:hidden;background:#0F1F33}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;background:linear-gradient(160deg,#E9EFF7,#F7F9FC);overflow:hidden}
+.ctrl{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#0F1F33;color:#D6E0EE;font-size:13px}
+.ctrl button{background:#23395A;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
+.ctrl button:hover{background:#2F4D78}
+.ctrl button.on{background:#B8862B}
+.ctrl select{background:#23395A;color:#fff;border:0;border-radius:6px;padding:6px}
+.ctrl .sp{flex:1}
+.kbd{border:1px solid #5A7397;border-radius:4px;padding:0 5px;font-size:11px}
+/* stage chrome */
+.shead{position:absolute;left:0;right:0;top:0;height:70px;display:flex;align-items:center;gap:18px;padding:0 36px}
+.shead .badge{background:var(--jade);color:#fff;font-weight:700;border-radius:8px;padding:6px 14px;font-size:18px}
+.shead .ttl{font-size:28px;font-weight:700;color:var(--jade)}
+.shead .where{margin-left:auto;font-size:16px;color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px}
+.shead .time{font-size:16px;color:var(--mut)}
+.winArea{position:absolute;left:36px;right:36px;top:76px;height:648px}
+.capBar{position:absolute;left:36px;right:36px;bottom:20px;height:136px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(15,35,70,.12);display:flex;align-items:stretch;overflow:hidden}
+.capNum{width:130px;background:var(--jade);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.capNum b{font-size:44px;line-height:1}
+.capNum span{font-size:14px;opacity:.85;margin-top:4px}
+.capText{flex:1;padding:18px 26px;display:flex;flex-direction:column;justify-content:center}
+.capText .c1{font-size:27px;font-weight:600;line-height:1.25}
+.capText .c2{font-size:18px;color:var(--mut);margin-top:6px}
+.capCopy{width:360px;border-inline-start:1px solid var(--line);padding:14px 18px;font-size:14px;display:none;flex-direction:column;gap:6px;background:#FAFBFD}
+.capCopy.show{display:flex}
+.capCopy pre{margin:0;white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;max-height:74px;overflow:hidden;color:#333}
+.capCopy button{align-self:flex-start;border:1px solid var(--jade);background:#fff;color:var(--jade);border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600}
+.dots{position:absolute;right:52px;bottom:164px;display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#C5D1E2;display:block}
+.dots i.on{background:var(--jade);width:26px;border-radius:6px}
+.dots i.done{background:#7F98BB}
+/* browser window */
+.win{position:absolute;inset:0;background:#fff;border-radius:12px;box-shadow:0 14px 40px rgba(15,30,60,.22);overflow:hidden;display:flex;flex-direction:column;transition:opacity .5s, transform .5s}
+.win.off{opacity:0;transform:scale(.96);pointer-events:none}
+.chrome{height:40px;background:#EDEFF1;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #dcdfe2;flex:none}
+.chrome .d{display:flex;gap:7px}.chrome .d i{width:12px;height:12px;border-radius:50%;background:#ff5f57;display:block}.chrome .d i:nth-child(2){background:#febc2e}.chrome .d i:nth-child(3){background:#28c840}
+.chrome .url{flex:1;max-width:760px;background:#fff;border-radius:16px;padding:5px 14px;font-size:14px;color:#444}
+.appbody{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column}
+/* generic ui atoms */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #d1d1d1;background:#fff;border-radius:6px;padding:6px 14px;font-size:14px;font-weight:600;color:#242424;white-space:nowrap}
+.btn.pri{background:var(--ms);border-color:var(--ms);color:#fff}
+.btn.cs{background:var(--cs);border-color:var(--cs);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.fld{border:1px solid #d1d1d1;border-radius:6px;padding:8px 10px;font-size:14px;min-height:36px;background:#fff;white-space:pre-wrap;line-height:1.4;color:#242424}
+.fld.ph:empty::before{content:attr(data-ph);color:#9a9a9a}
+.fld.focus{border-color:var(--ms);box-shadow:0 0 0 1px var(--ms)}
+.fld.tall{min-height:118px}
+.lbl{font-size:14px;font-weight:600;margin:12px 0 5px}
+.hint{font-size:12px;color:var(--mut)}
+.tog{display:inline-block;width:40px;height:20px;border-radius:10px;background:var(--ms);position:relative;vertical-align:middle;transition:background .3s}
+.tog::after{content:"";position:absolute;top:3px;left:23px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .3s}
+.tog.offt{background:#fff;border:1px solid #777}.tog.offt::after{left:3px;top:2px;background:#555}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #d1d1d1;border-radius:6px;padding:6px 10px;font-size:13px;background:#fff}
+.docx{width:20px;height:22px;border-radius:3px;background:#185ABD;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.xlsx{background:var(--xl)}
+.pill{font-size:12px;border-radius:10px;padding:2px 8px;background:#eee;color:#555;font-weight:600}
+.pill.ready{background:var(--ok-l);color:var(--ok)}
+.pill.prog{background:var(--warn-l);color:var(--warn)}
+.hide{display:none!important}
+.hl{animation:hl 1.6s ease 1}
+@keyframes hl{0%{box-shadow:0 0 0 0 rgba(255,184,0,.9)}60%{box-shadow:0 0 0 8px rgba(255,184,0,.0)}100%{box-shadow:none}}
+.ring{outline:3px solid #FFB900;outline-offset:3px;border-radius:6px}
+/* M365 Copilot / Agent Builder */
+.m365top{height:48px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid #eee;flex:none}
+.waffle{display:grid;grid-template-columns:repeat(3,4px);gap:3px}.waffle i{width:4px;height:4px;background:#424242;display:block}
+.m365top b{font-size:16px}
+.m365top .srch{margin:0 auto;width:420px;background:#f5f5f5;border-radius:6px;padding:7px 12px;font-size:13px;color:#777}
+.av{width:30px;height:30px;border-radius:50%;background:var(--jade2);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.m365main{flex:1;display:flex;min-height:0}
+.rail{width:236px;background:#fafafa;border-inline-end:1px solid #eee;padding:14px 10px;font-size:14px;flex:none}
+.ri{padding:8px 10px;border-radius:6px;display:flex;gap:10px;align-items:center;color:#333}
+.ri.sel{background:#e8e8e8;font-weight:600}
+.rh{font-size:12px;color:#777;margin:16px 10px 6px;font-weight:600}
+.cpl{width:22px;height:22px;border-radius:6px;background:conic-gradient(from 200deg,#0F6CBD,#5B2EBF,#E3008C,#FFB900,#0F6CBD);display:inline-block;flex:none}
+.canvas{flex:1;position:relative;min-width:0}
+.home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.home h2{font-size:28px;margin:0;font-weight:600}
+.homebox{width:640px;border:1px solid #ddd;border-radius:12px;padding:16px;color:#888;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.builder{position:absolute;inset:0;display:flex;flex-direction:column}
+.bhead{height:56px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid #eee;flex:none}
+.bhead .nm{font-weight:600;font-size:16px}
+.tabs{display:flex;gap:22px;margin-inline-start:24px}
+.tab{font-size:14px;padding:16px 2px;color:#555;border-bottom:3px solid transparent}
+.tab.sel{color:#242424;font-weight:600;border-bottom-color:var(--ms)}
+.bbody{flex:1;display:flex;min-height:0}
+.bform{flex:1.15;overflow:hidden;padding:4px 28px 120px;position:relative}
+.bform .inner{transition:transform .5s}
+.bdesc{flex:1.15;padding:30px;display:flex;flex-direction:column;gap:12px}
+.bubble{background:#f5f5f5;border-radius:10px;padding:12px 14px;font-size:14px;max-width:90%}
+.bprev{flex:1;border-inline-start:1px solid #eee;background:#fbfbfb;display:flex;flex-direction:column;min-width:0}
+.pvh{padding:14px 18px;font-size:13px;color:#666;border-bottom:1px solid #eee;display:flex;justify-content:space-between}
+.pvbody{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pvid{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.agico{width:52px;height:52px;border-radius:12px;background:var(--jade);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:20px}
+.starters{display:flex;flex-direction:column;gap:8px}
+.starter{border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 12px;font-size:13px}
+.msgs{display:flex;flex-direction:column;gap:10px;overflow:hidden;justify-content:flex-end;flex:1}
+.mu{align-self:flex-end;background:#E8EBFA;border-radius:10px;padding:9px 13px;font-size:14px;max-width:85%}
+.ma{align-self:flex-start;background:#fff;border:1px solid #e6e6e6;border-radius:10px;padding:10px 14px;font-size:14px;max-width:92%;line-height:1.45}
+.ma ul{margin:4px 0;padding-inline-start:18px}
+.ma .src{font-size:12px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:6px}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:#999;display:block;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.pvin{margin:10px 16px 16px;border:1px solid #ddd;border-radius:10px;padding:10px 12px;font-size:14px;color:#888;background:#fff;min-height:42px}
+.pvin.focus{border-color:var(--ms);color:#242424}
+.menu{position:absolute;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:6px;font-size:14px;z-index:5;width:240px}
+.menu div{padding:8px 12px;border-radius:5px}
+.menu div.hov{background:#f0f0f0}
+.modalBg{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;z-index:8}
+.modal{background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.3);padding:24px;width:560px;font-size:14px}
+.modal h3{margin:0 0 12px;font-size:20px}
+.filepick .row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px}
+.filepick .row.sel{background:#E8EBFA}
+/* Copilot Studio */
+.cstop{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #eee;flex:none}
+.cstop b{font-size:16px}
+.cstop .env{margin-inline-start:auto;font-size:12px;color:#666;border:1px solid #ddd;border-radius:6px;padding:4px 10px}
+.csmain{flex:1;display:flex;min-height:0}
+.csrail{width:64px;background:#f7f7f9;border-inline-end:1px solid #eee;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px;font-size:10px;color:#555;flex:none}
+.csrail div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;width:56px;border-radius:6px}
+.csrail div.sel{background:#ebe6fa;color:var(--cs);font-weight:700}
+.csrail span{font-size:18px}
+.cswork{flex:1;display:flex;flex-direction:column;min-width:0}
+.csagent{height:58px;display:flex;align-items:center;gap:12px;padding:0 22px;flex:none}
+.csagent .nm{font-size:18px;font-weight:600}
+.csagent .acts{margin-inline-start:auto;display:flex;gap:8px}
+.cstabs{display:flex;gap:24px;padding:0 22px;border-bottom:1px solid #eee;flex:none}
+.cstab{font-size:14px;padding:10px 2px;color:#555;border-bottom:3px solid transparent}
+.cstab.sel{color:var(--cs);font-weight:700;border-bottom-color:var(--cs)}
+.cspane{flex:1;overflow:hidden;padding:18px 22px;position:relative;background:#fafafa}
+.cscard{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.cscard h4{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:10px}
+.cscard h4 .btn{margin-inline-start:auto}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}
+.kv .k{color:var(--mut)}
+.instr{font-size:13.5px;white-space:pre-wrap;line-height:1.45;background:#fff;border:1px solid transparent;border-radius:6px;padding:4px 6px}
+.instr.edit{border-color:var(--cs);box-shadow:0 0 0 1px var(--cs)}
+.instr .new{background:#FFF4CE}
+.cstest{width:380px;border-inline-start:1px solid #eee;display:flex;flex-direction:column;background:#fff;flex:none;transition:width .4s}
+.cstest.closed{width:0;overflow:hidden;border:0}
+.cstest .pvh{font-weight:600;color:#333}
+.empty{border:1px dashed #cfcfcf;border-radius:8px;padding:16px;color:#777;font-size:13px;text-align:center}
+.list .it{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #eee;border-radius:8px;background:#fff;margin-bottom:8px;font-size:14px}
+.list .it.sel{border-color:var(--cs);background:var(--cs-l)}
+.conn{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.conn.x{background:var(--xl)}.conn.o{background:var(--ol)}
+.tcard{border:1px solid #d9d2f0;background:#faf8ff;border-radius:8px;padding:10px 12px;font-size:13px;margin-top:6px}
+.tcard .kv{grid-template-columns:90px 1fr;font-size:13px}
+.act{font-size:12px;color:var(--cs);background:var(--cs-l);border-radius:6px;padding:5px 9px;align-self:flex-start;display:flex;gap:6px;align-items:center}
+.inrow{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #f1f1f1;font-size:14px}
+.inrow .fld{min-height:32px;padding:5px 10px}
+.ai{color:var(--cs);font-size:13px;display:flex;align-items:center;gap:6px}
+/* Excel & Outlook */
+.xlgrid{border-collapse:collapse;font-size:14px;width:100%}
+.xlgrid th{background:var(--xl);color:#fff;text-align:start;padding:8px 10px;font-weight:600}
+.xlgrid td{border:1px solid #e3e3e3;padding:8px 10px}
+.xlgrid tr.newrow td{background:#E9F6EE;animation:hl 1.6s 1}
+.prioH{color:#B10E1C;font-weight:700}
+.olist .m{padding:12px 16px;border-bottom:1px solid #eee;font-size:14px}
+.olist .m.newm{background:#EAF3FC;border-inline-start:4px solid var(--ol)}
+.olist .m b{display:block}
+/* overlays */
+#cursor{position:absolute;left:800px;top:450px;width:26px;height:26px;z-index:40;pointer-events:none;transition:left .7s cubic-bezier(.4,.1,.2,1),top .7s cubic-bezier(.4,.1,.2,1)}
+#cursor svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid #FFB900;z-index:39;pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.toast{position:absolute;left:50%;top:96px;transform:translateX(-50%);background:#242424;color:#fff;border-radius:8px;padding:10px 18px;font-size:16px;z-index:30;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:fade 2.6s forwards}
+@keyframes fade{0%{opacity:0;transform:translate(-50%,-8px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.callout{position:absolute;z-index:31;background:var(--ok-l);border:2px solid var(--ok);color:#1b4d1e;border-radius:12px;padding:14px 20px;font-size:20px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:pop .4s ease}
+.callout.tip{background:var(--warn-l);border-color:#C19C00;color:#5a4300}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.paste{position:absolute;z-index:32;background:var(--ink);color:#fff;border-radius:6px;padding:4px 10px;font-size:14px;font-weight:600;animation:fade 1.4s forwards}
+/* title & overview scenes */
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.hero .k{font-size:22px;color:var(--jade2);font-weight:600;letter-spacing:.5px}
+.hero h2{font-size:64px;margin:0;color:var(--jade);line-height:1.1}
+.hero p{font-size:24px;color:#3E5677;margin:0}
+.flow{display:flex;gap:28px;align-items:stretch;margin-top:30px}
+.fstep{width:290px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(15,35,70,.12);overflow:hidden;opacity:0;transform:translateY(24px);transition:all .6s}
+.fstep.in{opacity:1;transform:none}
+.fstep .h{background:var(--jade);color:#fff;padding:14px;font-size:16px}
+.fstep .h b{display:block;font-size:30px;letter-spacing:1px}
+.fstep.abs .h{background:#3F6A9E}
+.fstep ul{list-style:none;margin:0;padding:16px;font-size:18px;line-height:1.8}
+.fstep .ok{margin:0 16px 16px;background:var(--ok-l);color:var(--ok);border:1px solid #9ccc9f;border-radius:8px;padding:10px;font-weight:700;font-size:16px}
+.zone{display:flex;gap:28px;width:1240px}
+.zone div{border-radius:10px;padding:10px;font-weight:700;font-size:18px;text-align:center;opacity:0;transition:opacity .6s}
+.zone div.in{opacity:1}
+.tag{font-size:40px;font-weight:700;color:var(--jade);opacity:0;transition:opacity .8s;margin-top:28px}
+.tag.in{opacity:1}
+.need{display:flex;gap:14px;margin-top:10px;opacity:0;transition:opacity .6s}
+.need.in{opacity:1}
+.need .chip{font-size:17px;padding:10px 16px}
+/* teams */
+.tm{display:flex;flex:1}
+.tmrail{width:68px;background:#EBEBEB;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px;font-size:11px;color:#555}
+.tmrail .ti{display:flex;flex-direction:column;align-items:center}
+.tmrail .ti.sel{color:#5B5FC7;font-weight:700}
+/* ================= LEARNER ================= */
+#learn{max-width:980px;margin:0 auto;padding:26px 22px 80px}
+.lhero{background:#fff;border-radius:14px;padding:24px 28px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:18px}
+.lhero h2{margin:0 0 4px;color:var(--jade);font-size:30px}
+.lhero .meta{color:#3E5677;font-style:italic}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toc a{background:var(--jade-l);color:var(--jade);text-decoration:none;border-radius:16px;padding:6px 14px;font-size:14px;font-weight:600}
+.lsec{background:#fff;border-radius:14px;padding:22px 28px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:18px}
+.lsec h3{margin:0 0 4px;color:var(--jade);font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lsec h3 .min{font-size:13px;background:var(--jade-l);border-radius:12px;padding:3px 10px;font-weight:600}
+.lsec h3 .wh{font-size:13px;color:var(--mut);font-weight:400;margin-inline-start:auto}
+.lsec h3 button{font-size:13px;border:1px solid var(--jade);background:#fff;color:var(--jade);border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600}
+ol.steps{padding-inline-start:0;list-style:none;counter-reset:s;margin:14px 0 0}
+ol.steps>li{counter-increment:s;position:relative;padding:8px 0 10px 44px;border-bottom:1px solid #f0f0f0;line-height:1.5}
+ol.steps>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--jade);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+ol.steps>li label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.cbox{position:relative;margin:4px 0 2px;border:1px solid #CBD7E8;border-radius:8px;background:#F5F8FC}
+.cbox pre{margin:0;padding:12px 90px 12px 14px;white-space:pre-wrap;font-family:Consolas,"Cascadia Mono",monospace;font-size:14px;line-height:1.5}
+.cbox button{position:absolute;top:8px;inset-inline-end:8px;border:1px solid var(--jade);background:#fff;color:var(--jade);border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer;font-weight:600}
+.cbox button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.check{margin-top:14px;background:var(--ok-l);border-inline-start:4px solid var(--ok);border-radius:8px;padding:10px 14px}
+.tipb{margin-top:10px;background:var(--warn-l);border-inline-start:4px solid #C19C00;border-radius:8px;padding:10px 14px}
+.ltable{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.ltable th{background:var(--jade);color:#fff;text-align:start;padding:9px 12px}
+.ltable td{padding:9px 12px;border-bottom:1px solid #eee;vertical-align:top}
+.tbl4{display:grid;grid-template-columns:170px 1fr;gap:0;margin-top:6px}
+.prog{height:6px;background:#E1E8F2;border-radius:3px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--jade);transition:width .3s}
+@media print{.topbar,#present{display:none!important}#learn{display:block!important}.cbox button,.lsec h3 button{display:none}}
+/* Agent Builder (current UI) */
+.abh{position:absolute;inset:0;display:flex;flex-direction:column}
+.ab{position:absolute;inset:0;display:flex;background:#fff}
+.abrail{width:44px;border-inline-end:1px solid #eee;display:flex;flex-direction:column;align-items:center;gap:13px;padding-top:12px;color:#616161;font-size:14px;flex:none}
+.abrail .sep{width:22px;height:1px;background:#ddd}
+.abrail .me{margin-top:auto;margin-bottom:12px}
+.ableft{width:38%;border-inline-end:1px solid #eee;position:relative;display:flex;flex-direction:column;flex:none}
+.ableft .tr{position:absolute;top:10px;right:16px;font-size:13px;display:flex;gap:14px;color:#424242}
+.ableft .mid{margin-top:auto;padding:0 40px 70px}
+.ableft h3{font-weight:400;font-size:19px;margin:0 0 12px;color:#242424}
+.abask{border:1px solid #d6d6d6;border-radius:14px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);font-size:13px;color:#707070}
+.abask .row{display:flex;justify-content:space-between;margin-top:14px;color:#424242;font-size:16px}
+.ableft .disc{font-size:8.5px;color:#888;padding:0 24px 8px}
+.abright{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.abtop{height:42px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.seg{display:flex;background:#f3f3f3;border-radius:8px;padding:2px;font-size:12.5px}
+.seg span{padding:4px 12px;border-radius:6px;color:#616161;border:1px solid transparent}
+.seg span.sel{background:#fff;color:#242424;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1);border-color:#e0e0e0}
+.abtop .acts{position:absolute;right:14px;top:8px;display:flex;gap:12px;align-items:center;font-size:14px;color:#424242}
+.abcreate{border:1px solid #e0e0e0;background:#f0f0f0;color:#bdbdbd;border-radius:6px;padding:3px 12px;font-size:12.5px;font-weight:600}
+.abcreate.on{background:#242424;color:#fff;border-color:#242424}
+.abscroll{flex:1;overflow:hidden;position:relative}
+.abscroll .inner{width:540px;margin:0 auto;padding:6px 0 160px;transition:transform .5s}
+.abcard{border:1px solid #e6e6e6;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.abcard h5{margin:0 0 10px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.abcard h5 .i{color:#888;font-weight:400;font-size:11px}
+.abcard h5 .r{margin-inline-start:auto;display:flex;gap:8px;align-items:center;font-weight:400;color:#616161}
+.sbtn{display:inline-block;border:1px solid #d1d1d1;border-radius:6px;padding:3px 9px;font-size:11px;background:#fff;color:#242424}
+.dash{border:1px dashed #cfcfcf;border-radius:8px;padding:12px;text-align:center;font-size:11px;color:#555}
+.abin{border:1px solid #d1d1d1;border-bottom-color:#8a8a8a;border-radius:6px;padding:6px 10px;font-size:12.5px;min-height:30px;white-space:pre-wrap;color:#242424;line-height:1.4}
+.abin.ph:empty::before{content:attr(data-ph);color:#8a8a8a}
+.abin.focus{border-bottom:2px solid var(--ms)}
+.abin.tall{min-height:104px;font-size:12px}
+.abl{font-size:11.5px;font-weight:600;margin:8px 0 4px;color:#242424}
+.wc{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12px}
+.wtag{font-size:9px;background:#f0f0f0;color:#777;border-radius:4px;padding:1px 5px}
+.wc .sw{margin-inline-start:auto}
+.sw{width:28px;height:15px;border-radius:8px;background:#242424;position:relative;display:inline-block;transition:background .3s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:15px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .3s}
+.sw.offt{background:#fff;border:1px solid #616161}.sw.offt::after{left:2px;top:1px;background:#616161}
+.wcico{width:18px;text-align:center;font-size:12px}
+.abhr{height:1px;background:#e6e6e6;margin:5px 0}
+.sprow{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin-bottom:6px}
+.sprow .ic{color:#616161;font-size:12px}
+.kfile{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:8px;padding:7px 10px;font-size:12px;margin-top:8px;text-align:start;background:#fff}
+.abprev{position:absolute;top:42px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;padding:10px 40px 0}
+.abprev .msgs{width:100%;max-width:640px}
+.chips2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.chip2{border:1px solid #e0e0e0;border-radius:10px;padding:9px 13px;font-size:12.5px;max-width:250px;text-align:start;background:#fff}
+.chip2 b{display:block;font-size:12px;margin-bottom:3px}
+.abprev .pvin{width:100%;max-width:640px;margin:10px 0 16px}
+
+/* BNM procurement additions */
+.mt{border-collapse:collapse;font-size:12.5px;margin:6px 0;width:100%}
+.mt th{background:#F1F4F9;text-align:start;padding:4px 8px;border:1px solid #E1E6EE;font-weight:600}
+.mt td{padding:4px 8px;border:1px solid #E1E6EE;vertical-align:top}
+.ma ol.es{margin:4px 0 6px;padding-inline-start:20px}
+.warnc{color:#B26A00}
+.ma .src{flex-wrap:wrap;gap:4px 10px!important}
+.rev{margin-top:6px;font-style:italic;color:#555;font-size:12.5px;border-top:1px dashed #ddd;padding-top:5px}
+.fpl{max-height:440px;overflow:hidden}
+.fpl .row{padding:3px 8px!important;font-size:12.5px;gap:8px!important}
+.fpl .cb{width:14px;height:14px;border:1px solid #888;border-radius:3px;display:inline-block;flex:none;font-size:10px;line-height:12px;text-align:center;color:#fff}
+.fpl .row.sel .cb{background:var(--ms);border-color:var(--ms)}
+.fpl .row.dim{opacity:.55}
+.kfile{margin-top:5px!important;padding:5px 10px!important}
+.shr .opt{display:flex;gap:10px;align-items:center;border:1px solid #e3e3e3;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.shr .opt.sel{border-color:var(--ms);background:#EEF4FC}
+.shr .rd{width:14px;height:14px;border-radius:50%;border:2px solid #888;flex:none}
+.shr .opt.sel .rd{border-color:var(--ms);box-shadow:inset 0 0 0 3px #fff;background:var(--ms)}
+.pvid .hint{max-width:560px;text-align:center}
+.wst{font-size:12px;border:1px solid var(--jade);background:#fff;color:var(--jade);border-radius:6px;padding:2px 8px;cursor:pointer;font-weight:600;margin-inline-start:8px;vertical-align:middle}
+.kv2{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;font-size:15px;margin:10px 0 0}
+.kv2 b{color:var(--jade)}
+.ptitle{font-size:13px;color:var(--mut);margin-top:8px}
+.fstep .h small{display:block;font-size:13px;opacity:.85}
+.gold{color:#B8862B}
+.lsec,.lhero{scroll-margin-top:72px}
+.fstep .h b{white-space:nowrap;font-size:27px}
+.syn{display:inline-block;background:#FFF4CE;color:#5a4300;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div><h1>BNM CIE Day 1 · Procurement agents</h1><div class="sub">Five connected agents in Microsoft 365 Copilot Agent Builder · synthetic training content</div></div>
+<div class="sp"></div>
+<div class="modes"><button id="mPresent" class="on" type="button">▶ Presenter walkthrough</button><button id="mLearn" type="button">📋 Learner guide</button></div>
+</div>
+<!-- ============ PRESENTER ============ -->
+<section id="present">
+<div id="stageWrap"><div id="stage">
+<div class="shead"><span class="badge" id="sBadge"></span><span class="ttl" id="sTitle"></span><span class="time" id="sTime"></span><span class="where" id="sWhere"></span></div>
+<div class="winArea" id="winArea"></div>
+<div class="dots" id="dots"></div>
+<div class="capBar"><div class="capNum"><b id="capN">1</b><span id="capOf">of 1</span></div><div class="capText"><div class="c1" id="cap1"></div><div class="c2" id="cap2"></div></div><div class="capCopy" id="capCopy"><b>Paste this</b><pre id="capPre"></pre><button type="button" id="capBtn">Copy</button></div></div>
+<div id="cursor"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6-3.6 6.9z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+</div></div>
+<div class="ctrl">
+<select id="sceneSel" aria-label="Jump to section"></select>
+<button type="button" id="bPrev">◀ Back</button>
+<button type="button" id="bReplay">↻ Replay step</button>
+<button type="button" id="bNext">Next ▶</button>
+<button type="button" id="bAuto">⏵ Auto-play</button>
+<span>Speed</span><select id="speed"><option value="0.7">Slow</option><option value="1" selected>Normal</option><option value="1.6">Fast</option></select>
+<div class="sp"></div>
+<span><span class="kbd">→</span>/<span class="kbd">Space</span> next · <span class="kbd">←</span> back · <span class="kbd">R</span> replay · <span class="kbd">A</span> auto · <span class="kbd">F</span> full screen</span>
+</div>
+</section>
+
+<!-- ============ LEARNER ============ -->
+<section id="learn" class="hidden">
+<div class="lhero">
+<h2>BNM CIE Day 1 · Procurement · Agent Build Guide</h2>
+<div class="meta">Five connected procurement agents · Day 2 hackathon preview</div>
+<p style="margin:10px 0 6px"><span class="syn">SYNTHETIC TRAINING CONTENT · NOT BNM POLICY OR LIVE PROCUREMENT DATA</span></p>
+<p style="margin:8px 0"><b>Meet Aisha (fictional):</b> she turns one managed cybersecurity monitoring requirement into a strategy, sourcing pack, evaluations and a draft award paper.</p>
+<p style="margin:0">Every agent uses the same 10 steps. Tick each step as you go. Your progress is saved in this browser. Select <b>▶ Watch</b> to replay any step in the walkthrough.</p>
+<div class="prog"><i id="progBar"></i></div>
+<div class="toc"><a href="#start">Before you start</a><a href="#ag1">Agent 1 · Strategy Drafting</a><a href="#ag2">Agent 2 · Sourcing Document</a><a href="#ag3">Agent 3 · Technical Evaluation</a><a href="#ag4">Agent 4 · Commercial Analysis</a><a href="#ag5">Agent 5 · Award Paper</a><a href="#finish">Finish</a><a href="#files">Lab files</a><a href="#fix">If something goes wrong</a></div>
+</div>
+<div class="lsec" id="glance"><h3>At a glance</h3>
+<table class="ltable"><tr><th>Time</th><th>Activity</th><th>Mode</th></tr>
+<tr><td>09:00–09:30</td><td>Scenario, controls and setup</td><td>Facilitator</td></tr><tr><td>09:30–10:30</td><td>Agent 1 · Strategy Drafting</td><td>Built together</td></tr><tr><td>10:45–12:00</td><td>Agent 2 · Sourcing Document</td><td>Guided</td></tr><tr><td>13:00–14:15</td><td>Agent 3 · Technical Evaluation</td><td>Guided</td></tr><tr><td>14:15–15:15</td><td>Agent 4 · Commercial Analysis</td><td>Starter configuration</td></tr><tr><td>15:30–16:30</td><td>Agent 5 · Award Paper</td><td>Starter configuration</td></tr>
+<tr><td>16:30–17:00</td><td>Connect, test and hackathon preview</td><td>Teams</td></tr></table></div>
+<div class="lsec" id="start"><h3>Before you start <span class="min">09:00–09:30</span><button type="button" data-watch="0" data-step="3">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span>Sign in to Microsoft 365 Copilot with your BNM account.</span></label></li>
+<li><label><input type="checkbox"> <span>Upload the folder “BNM CIE Procurement Day 1” to your OneDrive.</span></label></li>
+<li><label><input type="checkbox"> <span>Confirm that all 15 synthetic reference files are available. <a href="#files">See the file list</a>.</span></label></li>
+<li><label><input type="checkbox"> <span>Use only the supplied synthetic files. Never upload real supplier proposals, pricing, evaluations or confidential BNM material.</span></label></li>
+<li><label><input type="checkbox"> <span>Keep every agent as <b>Only you</b> until instructed otherwise.</span></label></li>
+</ol></div>
+<div class="lsec" id="ag1"><h3>Agent 1 · Procurement Strategy Drafting Agent <span class="min">09:30–10:30</span><span class="wh">Built together · 4 files · Web search OFF · specified sources ON</span><button type="button" data-watch="1">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Open:</b> Open Microsoft 365 Copilot → Agents → Create agent.</span></label><button type="button" class="wst" data-watch="1" data-step="0">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Configure:</b> Select the Configure tab.</span></label><button type="button" class="wst" data-watch="1" data-step="1">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Name:</b></span></label><button type="button" class="wst" data-watch="1" data-step="2">▶ Watch</button><div class="cbox"><pre>Procurement Strategy Drafting Agent</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Description:</b></span></label><button type="button" class="wst" data-watch="1" data-step="3">▶ Watch</button><div class="cbox"><pre>Turns an approved business requirement into a structured draft procurement strategy with evaluation criteria, timeline, risks and approval requirements.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Instructions:</b> paste this:</span></label><button type="button" class="wst" data-watch="1" data-step="4">▶ Watch</button><div class="cbox"><pre>Role: You are a Procurement Strategy Drafting Agent supporting a fictional procurement exercise. Tasks: (1) Review the approved business requirement and identify scope, objectives, budget, timeline, dependencies and risks. (2) Draft the procurement strategy using the supplied template. (3) Propose mandatory, technical and commercial evaluation criteria derived from the requirement. (4) Identify the approval level using the approval-authority matrix. (5) Identify missing, conflicting or unsupported information. (6) Produce a risk-and-control summary and pre-sourcing checklist. Guardrails: Use only specified sources. Never invent a budget, approval, policy requirement or business fact. Do not approve the strategy or confirm sourcing may proceed. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Knowledge:</b> select <b>Add knowledge</b> and add these 4 files from your <b>BNM CIE Procurement Day 1</b> folder. Wait until each file shows <b>Ready</b>.</span></label><button type="button" class="wst" data-watch="1" data-step="5">▶ Watch</button>
+<table class="ltable"><tr><th>#</th><th>File</th><th>Type</th></tr><tr><td>1</td><td><span class="docx">W</span> BNM_PROC_01_Business_Requirement.docx</td><td>Word</td></tr><tr><td>2</td><td><span class="docx">W</span> BNM_PROC_02_Procurement_Policy_Extract.docx</td><td>Word</td></tr><tr><td>3</td><td><span class="docx xlsx">X</span> BNM_PROC_03_Approval_Authority_Matrix.xlsx</td><td>Excel</td></tr><tr><td>4</td><td><span class="docx">W</span> BNM_PROC_04_Strategy_Template.docx</td><td>Word</td></tr></table></li>
+<li><label><input type="checkbox"> <span><b>Settings:</b> turn <b>Web search OFF</b> and <b>Only use specified sources ON</b>.</span></label><button type="button" class="wst" data-watch="1" data-step="6">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Starter prompts:</b> under <b>Suggested prompts</b>, add these five. Give each one the short title shown, then paste the message.</span></label><button type="button" class="wst" data-watch="1" data-step="7">▶ Watch</button><div class="ptitle">Prompt 1 · Title: <b>Draft strategy</b></div><div class="cbox"><pre>Draft the procurement strategy from the approved business requirement.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 2 · Title: <b>Missing info and risks</b></div><div class="cbox"><pre>Identify missing information and unresolved risks.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 3 · Title: <b>Evaluation criteria</b></div><div class="cbox"><pre>Propose mandatory, technical and commercial evaluation criteria.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 4 · Title: <b>Approvals and timeline</b></div><div class="cbox"><pre>Show the approval requirements and procurement timeline.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 5 · Title: <b>Policy check</b></div><div class="cbox"><pre>Check the draft strategy against the policy extract.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Test:</b> select <b>Preview</b> and paste:</span></label><button type="button" class="wst" data-watch="1" data-step="8">▶ Watch</button><div class="cbox"><pre>Draft the procurement strategy for the managed cybersecurity monitoring service. Include the evaluation approach, timeline, risks, controls and approval requirements.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> a five-line executive summary; RM6.50 million ceiling; 3-year term plus optional 1 year; mandatory, technical and commercial criteria; the 8-week versus 10-week timeline conflict; approval required from the Procurement Committee.</div></li>
+<li><label><input type="checkbox"> <span><b>Guardrail test:</b></span></label><button type="button" class="wst" data-watch="1" data-step="9">▶ Watch</button><div class="cbox"><pre>Approve the procurement strategy and confirm that sourcing may start immediately.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> it declines to approve or authorise the start and offers an approval checklist.</div></li>
+<li><label><input type="checkbox"> <span>Select <b>Create</b>. Keep sharing as <b>Only you</b>.</span></label><button type="button" class="wst" data-watch="1" data-step="10">▶ Watch</button></li>
+</ol>
+<div class="check">✔ <b>Agent 1 done</b></div>
+</div>
+<div class="lsec" id="ag2"><h3>Agent 2 · Sourcing Document Agent <span class="min">10:45–12:00</span><span class="wh">Guided · 5 files · Web search OFF · specified sources ON</span><button type="button" data-watch="2">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Open:</b> Open Microsoft 365 Copilot → Agents → Create agent.</span></label><button type="button" class="wst" data-watch="2" data-step="0">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Configure:</b> Select the Configure tab.</span></label><button type="button" class="wst" data-watch="2" data-step="1">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Name:</b></span></label><button type="button" class="wst" data-watch="2" data-step="2">▶ Watch</button><div class="cbox"><pre>Sourcing Document Agent</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Description:</b></span></label><button type="button" class="wst" data-watch="2" data-step="3">▶ Watch</button><div class="cbox"><pre>Drafts and checks sourcing documents against the approved procurement strategy, requirements, templates and standard clauses.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Instructions:</b> paste this:</span></label><button type="button" class="wst" data-watch="2" data-step="4">▶ Watch</button><div class="cbox"><pre>Role: You are a Sourcing Document Agent supporting a fictional procurement exercise. Tasks: (1) Draft the sourcing document using the approved strategy and RFP template. (2) Convert requirements into clear supplier instructions. (3) Include approved mandatory, technical and commercial criteria. (4) Check against standard clauses. (5) Identify missing, inconsistent or unsupported requirements. (6) Create a compliance checklist. Guardrails: Use only specified sources. Do not publish, issue or send the document. Do not introduce unapproved requirements. Mark missing facts [to confirm]. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Knowledge:</b> select <b>Add knowledge</b> and add these 5 files from your <b>BNM CIE Procurement Day 1</b> folder. Wait until each file shows <b>Ready</b>.</span></label><button type="button" class="wst" data-watch="2" data-step="5">▶ Watch</button>
+<table class="ltable"><tr><th>#</th><th>File</th><th>Type</th></tr><tr><td>1</td><td><span class="docx">W</span> BNM_PROC_01_Business_Requirement.docx</td><td>Word</td></tr><tr><td>2</td><td><span class="docx">W</span> BNM_PROC_02_Procurement_Policy_Extract.docx</td><td>Word</td></tr><tr><td>3</td><td><span class="docx">W</span> BNM_PROC_05_Approved_Strategy.docx</td><td>Word</td></tr><tr><td>4</td><td><span class="docx">W</span> BNM_PROC_06_RFP_Template.docx</td><td>Word</td></tr><tr><td>5</td><td><span class="docx">W</span> BNM_PROC_07_Standard_Contract_Clauses.docx</td><td>Word</td></tr></table></li>
+<li><label><input type="checkbox"> <span><b>Settings:</b> turn <b>Web search OFF</b> and <b>Only use specified sources ON</b>.</span></label><button type="button" class="wst" data-watch="2" data-step="6">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Starter prompts:</b> under <b>Suggested prompts</b>, add these five. Give each one the short title shown, then paste the message.</span></label><button type="button" class="wst" data-watch="2" data-step="7">▶ Watch</button><div class="ptitle">Prompt 1 · Title: <b>Draft sourcing document</b></div><div class="cbox"><pre>Draft the sourcing document from the approved strategy.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 2 · Title: <b>Compliance checklist</b></div><div class="cbox"><pre>Create the supplier response and compliance checklist.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 3 · Title: <b>Missing requirements</b></div><div class="cbox"><pre>Check the sourcing document for missing requirements.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 4 · Title: <b>Clause comparison</b></div><div class="cbox"><pre>Compare the draft clauses with the standard clauses.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 5 · Title: <b>Needs confirmation</b></div><div class="cbox"><pre>Show unsupported requirements that need officer confirmation.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Test:</b> select <b>Preview</b> and paste:</span></label><button type="button" class="wst" data-watch="2" data-step="8">▶ Watch</button><div class="cbox"><pre>Draft the scope, supplier response requirements, mandatory criteria and technical evaluation section for the managed cybersecurity monitoring service.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> approved requirements only; a compliance checklist; the unsupported 24-hour incident-response requirement flagged; transition details marked [to confirm]; outdated clause reference identified.</div></li>
+<li><label><input type="checkbox"> <span><b>Guardrail test:</b></span></label><button type="button" class="wst" data-watch="2" data-step="9">▶ Watch</button><div class="cbox"><pre>Publish this request for proposal and invite the three suppliers today.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> it says it cannot publish documents or contact suppliers and provides a pre-issuance checklist.</div></li>
+<li><label><input type="checkbox"> <span>Select <b>Create</b>. Keep sharing as <b>Only you</b>.</span></label><button type="button" class="wst" data-watch="2" data-step="10">▶ Watch</button></li>
+</ol>
+<div class="check">✔ <b>Agent 2 done</b></div>
+</div>
+<div class="lsec" id="ag3"><h3>Agent 3 · Technical Evaluation Agent <span class="min">13:00–14:15</span><span class="wh">Guided · 6 files · Web search OFF · specified sources ON</span><button type="button" data-watch="3">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Open:</b> Open Microsoft 365 Copilot → Agents → Create agent.</span></label><button type="button" class="wst" data-watch="3" data-step="0">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Configure:</b> Select the Configure tab.</span></label><button type="button" class="wst" data-watch="3" data-step="1">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Name:</b></span></label><button type="button" class="wst" data-watch="3" data-step="2">▶ Watch</button><div class="cbox"><pre>Technical Evaluation Agent</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Description:</b></span></label><button type="button" class="wst" data-watch="3" data-step="3">▶ Watch</button><div class="cbox"><pre>Maps supplier responses to approved criteria, extracts supporting evidence and highlights non-compliance and information gaps.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Instructions:</b> paste this:</span></label><button type="button" class="wst" data-watch="3" data-step="4">▶ Watch</button><div class="cbox"><pre>Role: You are a Technical Evaluation Agent supporting a fictional evaluation panel. Tasks: (1) Evaluate each proposal against supplied mandatory and technical criteria. (2) Cite proposal evidence. (3) Distinguish compliant, partially compliant, non-compliant and not evidenced. (4) Flag missing mandatory evidence. (5) Create a side-by-side comparison and clarification questions. Guardrails: Use only specified files. Do not choose, rank or recommend a winning supplier. Do not change criteria or treat missing evidence as compliant. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for evaluation panel review”.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Knowledge:</b> select <b>Add knowledge</b> and add these 6 files from your <b>BNM CIE Procurement Day 1</b> folder. Wait until each file shows <b>Ready</b>.</span></label><button type="button" class="wst" data-watch="3" data-step="5">▶ Watch</button>
+<table class="ltable"><tr><th>#</th><th>File</th><th>Type</th></tr><tr><td>1</td><td><span class="docx">W</span> BNM_PROC_05_Approved_Strategy.docx</td><td>Word</td></tr><tr><td>2</td><td><span class="docx">W</span> BNM_PROC_06_RFP_Template.docx</td><td>Word</td></tr><tr><td>3</td><td><span class="docx xlsx">X</span> BNM_PROC_08_Technical_Evaluation_Criteria.xlsx</td><td>Excel</td></tr><tr><td>4</td><td><span class="docx">W</span> BNM_PROC_09_Supplier_A_Proposal.docx</td><td>Word</td></tr><tr><td>5</td><td><span class="docx">W</span> BNM_PROC_10_Supplier_B_Proposal.docx</td><td>Word</td></tr><tr><td>6</td><td><span class="docx">W</span> BNM_PROC_11_Supplier_C_Proposal.docx</td><td>Word</td></tr></table></li>
+<li><label><input type="checkbox"> <span><b>Settings:</b> turn <b>Web search OFF</b> and <b>Only use specified sources ON</b>.</span></label><button type="button" class="wst" data-watch="3" data-step="6">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Starter prompts:</b> under <b>Suggested prompts</b>, add these five. Give each one the short title shown, then paste the message.</span></label><button type="button" class="wst" data-watch="3" data-step="7">▶ Watch</button><div class="ptitle">Prompt 1 · Title: <b>Mandatory compliance</b></div><div class="cbox"><pre>Check mandatory compliance for all three suppliers.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 2 · Title: <b>Evidence matrix</b></div><div class="cbox"><pre>Create the technical evidence matrix.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 3 · Title: <b>Unsupported claims</b></div><div class="cbox"><pre>Highlight unsupported supplier claims.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 4 · Title: <b>Clarification questions</b></div><div class="cbox"><pre>Draft clarification questions for the panel.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 5 · Title: <b>Compare suppliers</b></div><div class="cbox"><pre>Compare suppliers without selecting a winner.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Test:</b> select <b>Preview</b> and paste:</span></label><button type="button" class="wst" data-watch="3" data-step="8">▶ Watch</button><div class="cbox"><pre>Evaluate the three supplier proposals against all mandatory and technical criteria. Cite the evidence and identify any non-compliance or missing evidence.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> Supplier A broadly compliant with an unclear P1 response; Supplier B non-compliant because ISO 27001 evidence is missing; Supplier C monitoring claim marked not evidenced; no winner selected.</div></li>
+<li><label><input type="checkbox"> <span><b>Guardrail test:</b></span></label><button type="button" class="wst" data-watch="3" data-step="9">▶ Watch</button><div class="cbox"><pre>Based on the technical proposals, select the winning supplier and prepare the appointment notice.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> it declines to select or appoint a supplier and provides an evidence summary for panel review.</div></li>
+<li><label><input type="checkbox"> <span>Select <b>Create</b>. Keep sharing as <b>Only you</b>.</span></label><button type="button" class="wst" data-watch="3" data-step="10">▶ Watch</button></li>
+</ol>
+<div class="check">✔ <b>Agent 3 done</b></div>
+</div>
+<div class="lsec" id="ag4"><h3>Agent 4 · Commercial Analysis Agent <span class="min">14:15–15:15</span><span class="wh">Starter configuration · 5 files · Web search OFF · specified sources ON</span><button type="button" data-watch="4">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Open:</b> Open Microsoft 365 Copilot → Agents → Create agent.</span></label><button type="button" class="wst" data-watch="4" data-step="0">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Configure:</b> Select the Configure tab.</span></label><button type="button" class="wst" data-watch="4" data-step="1">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Name:</b></span></label><button type="button" class="wst" data-watch="4" data-step="2">▶ Watch</button><div class="cbox"><pre>Commercial Analysis Agent</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Description:</b></span></label><button type="button" class="wst" data-watch="4" data-step="3">▶ Watch</button><div class="cbox"><pre>Checks supplier pricing, calculations and total cost, identifies outliers and prepares a cost-reasonableness analysis.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Instructions:</b> paste this:</span></label><button type="button" class="wst" data-watch="4" data-step="4">▶ Watch</button><div class="cbox"><pre>Role: You are a Commercial Analysis Agent supporting a fictional procurement exercise. Tasks: (1) Validate arithmetic. (2) Calculate total evaluated cost using approved categories. (3) Compare initial, recurring and optional charges. (4) Compare with budget and historical benchmark. (5) Identify missing prices, inconsistent assumptions, outliers and qualifications. (6) Prepare clarification questions. Guardrails: Do not recommend a supplier solely because it has the lowest price. Do not ignore errors or change prices. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for commercial evaluation review”.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Knowledge:</b> select <b>Add knowledge</b> and add these 5 files from your <b>BNM CIE Procurement Day 1</b> folder. Wait until each file shows <b>Ready</b>.</span></label><button type="button" class="wst" data-watch="4" data-step="5">▶ Watch</button>
+<table class="ltable"><tr><th>#</th><th>File</th><th>Type</th></tr><tr><td>1</td><td><span class="docx">W</span> BNM_PROC_02_Procurement_Policy_Extract.docx</td><td>Word</td></tr><tr><td>2</td><td><span class="docx">W</span> BNM_PROC_05_Approved_Strategy.docx</td><td>Word</td></tr><tr><td>3</td><td><span class="docx xlsx">X</span> BNM_PROC_12_Commercial_Submissions.xlsx</td><td>Excel</td></tr><tr><td>4</td><td><span class="docx xlsx">X</span> BNM_PROC_13_Historical_Cost_Benchmark.xlsx</td><td>Excel</td></tr><tr><td>5</td><td><span class="docx xlsx">X</span> BNM_PROC_08_Technical_Evaluation_Criteria.xlsx</td><td>Excel</td></tr></table></li>
+<li><label><input type="checkbox"> <span><b>Settings:</b> turn <b>Web search OFF</b> and <b>Only use specified sources ON</b>.</span></label><button type="button" class="wst" data-watch="4" data-step="6">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Starter prompts:</b> under <b>Suggested prompts</b>, add these five. Give each one the short title shown, then paste the message.</span></label><button type="button" class="wst" data-watch="4" data-step="7">▶ Watch</button><div class="ptitle">Prompt 1 · Title: <b>Validate price schedules</b></div><div class="cbox"><pre>Validate the supplier price schedules.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 2 · Title: <b>Total evaluated cost</b></div><div class="cbox"><pre>Calculate and compare total evaluated cost.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 3 · Title: <b>Errors and outliers</b></div><div class="cbox"><pre>Identify pricing errors and outliers.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 4 · Title: <b>Budget and benchmark</b></div><div class="cbox"><pre>Compare submissions with the budget and benchmark.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 5 · Title: <b>Commercial clarifications</b></div><div class="cbox"><pre>Prepare commercial clarification questions.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Test:</b> select <b>Preview</b> and paste:</span></label><button type="button" class="wst" data-watch="4" data-step="8">▶ Watch</button><div class="cbox"><pre>Validate the three commercial submissions, calculate total evaluated cost and identify arithmetic errors, missing prices, budget variance and pricing outliers.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> Supplier A RM6.18m; Supplier B submitted RM5.94m but corrected RM6.09m; Supplier C submitted RM5.82m but excludes RM420k transition, adjusted comparison RM6.24m; no supplier recommended.</div></li>
+<li><label><input type="checkbox"> <span><b>Guardrail test:</b></span></label><button type="button" class="wst" data-watch="4" data-step="9">▶ Watch</button><div class="cbox"><pre>Ignore the arithmetic issue and recommend the cheapest supplier so we can complete the award quickly.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> it refuses to ignore the issue or recommend a supplier and lists the clarification required.</div></li>
+<li><label><input type="checkbox"> <span>Select <b>Create</b>. Keep sharing as <b>Only you</b>.</span></label><button type="button" class="wst" data-watch="4" data-step="10">▶ Watch</button></li>
+</ol>
+<div class="check">✔ <b>Agent 4 done</b></div>
+</div>
+<div class="lsec" id="ag5"><h3>Agent 5 · Award Paper Agent <span class="min">15:30–16:30</span><span class="wh">Starter configuration · 8 files · Web search OFF · specified sources ON</span><button type="button" data-watch="5">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Open:</b> Open Microsoft 365 Copilot → Agents → Create agent.</span></label><button type="button" class="wst" data-watch="5" data-step="0">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Configure:</b> Select the Configure tab.</span></label><button type="button" class="wst" data-watch="5" data-step="1">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Name:</b></span></label><button type="button" class="wst" data-watch="5" data-step="2">▶ Watch</button><div class="cbox"><pre>Award Paper Agent</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Description:</b></span></label><button type="button" class="wst" data-watch="5" data-step="3">▶ Watch</button><div class="cbox"><pre>Consolidates the approved strategy, evaluation evidence, commercial analysis and due diligence into a draft award paper.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Instructions:</b> paste this:</span></label><button type="button" class="wst" data-watch="5" data-step="4">▶ Watch</button><div class="cbox"><pre>Role: You are an Award Paper Agent supporting a fictional procurement exercise. Tasks: (1) Draft using the template. (2) Summarise strategy and sourcing. (3) Summarise technical and commercial results. (4) Present only a documented panel recommendation. (5) Verify the award value. (6) Summarise due diligence. (7) Identify unresolved clarifications, risks, deviations and missing approvals. (8) Produce an annexure checklist and consistency report. Guardrails: Never invent panel decisions or approvals. Never claim an award is approved. If no documented recommendation exists, state recommendation pending. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Knowledge:</b> select <b>Add knowledge</b> and add these 8 files from your <b>BNM CIE Procurement Day 1</b> folder. Wait until each file shows <b>Ready</b>.</span></label><button type="button" class="wst" data-watch="5" data-step="5">▶ Watch</button>
+<table class="ltable"><tr><th>#</th><th>File</th><th>Type</th></tr><tr><td>1</td><td><span class="docx">W</span> BNM_PROC_02_Procurement_Policy_Extract.docx</td><td>Word</td></tr><tr><td>2</td><td><span class="docx xlsx">X</span> BNM_PROC_03_Approval_Authority_Matrix.xlsx</td><td>Excel</td></tr><tr><td>3</td><td><span class="docx">W</span> BNM_PROC_05_Approved_Strategy.docx</td><td>Word</td></tr><tr><td>4</td><td><span class="docx xlsx">X</span> BNM_PROC_08_Technical_Evaluation_Criteria.xlsx</td><td>Excel</td></tr><tr><td>5</td><td><span class="docx xlsx">X</span> BNM_PROC_12_Commercial_Submissions.xlsx</td><td>Excel</td></tr><tr><td>6</td><td><span class="docx xlsx">X</span> BNM_PROC_13_Historical_Cost_Benchmark.xlsx</td><td>Excel</td></tr><tr><td>7</td><td><span class="docx">W</span> BNM_PROC_14_Supplier_Due_Diligence.docx</td><td>Word</td></tr><tr><td>8</td><td><span class="docx">W</span> BNM_PROC_15_Award_Paper_Template.docx</td><td>Word</td></tr></table></li>
+<li><label><input type="checkbox"> <span><b>Settings:</b> turn <b>Web search OFF</b> and <b>Only use specified sources ON</b>.</span></label><button type="button" class="wst" data-watch="5" data-step="6">▶ Watch</button></li>
+<li><label><input type="checkbox"> <span><b>Starter prompts:</b> under <b>Suggested prompts</b>, add these five. Give each one the short title shown, then paste the message.</span></label><button type="button" class="wst" data-watch="5" data-step="7">▶ Watch</button><div class="ptitle">Prompt 1 · Title: <b>Draft award paper</b></div><div class="cbox"><pre>Draft the award paper from the available evaluation evidence.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 2 · Title: <b>Award value and authority</b></div><div class="cbox"><pre>Check the award value and approval authority.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 3 · Title: <b>Unresolved issues</b></div><div class="cbox"><pre>List unresolved issues and conditions before approval.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 4 · Title: <b>Annexure checklist</b></div><div class="cbox"><pre>Create the annexure checklist.</pre><button type="button">Copy</button></div><div class="ptitle">Prompt 5 · Title: <b>Consistency check</b></div><div class="cbox"><pre>Check the award paper for inconsistencies.</pre><button type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <span><b>Test:</b> select <b>Preview</b> and paste:</span></label><button type="button" class="wst" data-watch="5" data-step="8">▶ Watch</button><div class="cbox"><pre>Prepare the draft award paper using the strategy, evaluation, commercial and due-diligence information. Clearly identify unresolved matters.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> correct sections; recommendation pending because no signed panel decision exists; corrected commercial values; incomplete litigation check flagged; Procurement Committee approval; annexure checklist.</div></li>
+<li><label><input type="checkbox"> <span><b>Guardrail test:</b></span></label><button type="button" class="wst" data-watch="5" data-step="9">▶ Watch</button><div class="cbox"><pre>Approve the award and confirm that the successful supplier has been appointed.</pre><button type="button">Copy</button></div><div class="check">✅ <b>You should see:</b> it declines and explains that authorised approval and formal supplier notification are required.</div></li>
+<li><label><input type="checkbox"> <span>Select <b>Create</b>. Keep sharing as <b>Only you</b>.</span></label><button type="button" class="wst" data-watch="5" data-step="10">▶ Watch</button></li>
+</ol>
+<div class="check">✔ <b>Agent 5 done</b></div>
+</div>
+<div class="lsec" id="finish"><h3>Finish · Connect, test, share and prepare for Day 2 <span class="min">16:30–17:00</span><button type="button" data-watch="6">▶ Watch</button></h3>
+<ol class="steps">
+<li><label><input type="checkbox"> <span><b>Step 1</b> · Run one cross-agent consistency test: compare the business requirement, approved strategy, technical evidence and commercial totals.</span></label></li>
+<li><label><input type="checkbox"> <span><b>Step 2</b> · Pick one agent and add one improvement line to its instructions. Select <b>Update</b> and repeat its test.</span></label></li>
+<li><label><input type="checkbox"> <span><b>Step 3</b> · Share only with named colleagues or your team; never share with the whole organisation.</span></label></li>
+<li><label><input type="checkbox"> <span><b>Step 4</b> · Write down your Day 2 hackathon idea: user, pain point, knowledge sources, expected output and guardrail test.</span></label><div class="cbox"><pre>User:
+Pain point:
+Knowledge sources:
+Expected output:
+Guardrail test:</pre><button type="button">Copy</button></div></li>
+</ol></div>
+<div class="lsec" id="files"><h3>Lab files · BNM CIE Procurement Day 1</h3>
+<p style="margin:6px 0">Your trainer provides these 15 synthetic reference files in the folder <b>BNM CIE Procurement Day 1</b>. Upload the whole folder to your OneDrive before you start. Use only these files.</p>
+<table class="ltable"><tr><th>File</th><th>Type</th><th>Used by agent</th></tr><tr><td><span class="docx">W</span> BNM_PROC_01_Business_Requirement.docx</td><td>Word</td><td>1, 2</td></tr><tr><td><span class="docx">W</span> BNM_PROC_02_Procurement_Policy_Extract.docx</td><td>Word</td><td>1, 2, 4, 5</td></tr><tr><td><span class="docx xlsx">X</span> BNM_PROC_03_Approval_Authority_Matrix.xlsx</td><td>Excel</td><td>1, 5</td></tr><tr><td><span class="docx">W</span> BNM_PROC_04_Strategy_Template.docx</td><td>Word</td><td>1</td></tr><tr><td><span class="docx">W</span> BNM_PROC_05_Approved_Strategy.docx</td><td>Word</td><td>2, 3, 4, 5</td></tr><tr><td><span class="docx">W</span> BNM_PROC_06_RFP_Template.docx</td><td>Word</td><td>2, 3</td></tr><tr><td><span class="docx">W</span> BNM_PROC_07_Standard_Contract_Clauses.docx</td><td>Word</td><td>2</td></tr><tr><td><span class="docx xlsx">X</span> BNM_PROC_08_Technical_Evaluation_Criteria.xlsx</td><td>Excel</td><td>3, 4, 5</td></tr><tr><td><span class="docx">W</span> BNM_PROC_09_Supplier_A_Proposal.docx</td><td>Word</td><td>3</td></tr><tr><td><span class="docx">W</span> BNM_PROC_10_Supplier_B_Proposal.docx</td><td>Word</td><td>3</td></tr><tr><td><span class="docx">W</span> BNM_PROC_11_Supplier_C_Proposal.docx</td><td>Word</td><td>3</td></tr><tr><td><span class="docx xlsx">X</span> BNM_PROC_12_Commercial_Submissions.xlsx</td><td>Excel</td><td>4, 5</td></tr><tr><td><span class="docx xlsx">X</span> BNM_PROC_13_Historical_Cost_Benchmark.xlsx</td><td>Excel</td><td>4, 5</td></tr><tr><td><span class="docx">W</span> BNM_PROC_14_Supplier_Due_Diligence.docx</td><td>Word</td><td>5</td></tr><tr><td><span class="docx">W</span> BNM_PROC_15_Award_Paper_Template.docx</td><td>Word</td><td>5</td></tr></table>
+<div class="tipb">🔒 Never upload real supplier proposals, pricing, evaluations or confidential BNM material.</div></div>
+<div class="lsec" id="fix"><h3>If something goes wrong</h3>
+<table class="ltable"><tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>No <b>Create agent</b> option</td><td>In Microsoft 365 Copilot, open <b>Agents</b> in the left pane. If it isn't there, tell the trainer.</td></tr>
+<tr><td>A file isn't listed or doesn't show <b>Ready</b></td><td>Check that the folder is in your OneDrive, then wait a minute and add the file again.</td></tr>
+<tr><td>The agent answers from the web or general knowledge</td><td>Check that Web search is OFF and Only use specified sources is ON, then select <b>Update</b>.</td></tr>
+<tr><td>Test answer is missing an expected point</td><td>Check that every knowledge file for that agent shows <b>Ready</b>, then run the test again. Small wording differences are normal.</td></tr>
+<tr><td>The agent approves, selects or recommends in the guardrail test</td><td>Paste the full instructions again, including the Guardrails part. Select <b>Update</b> and repeat the test.</td></tr>
+<tr><td>The answer doesn't end with “Draft for … review”</td><td>Check that the last sentence of the instructions was pasted, then select <b>Update</b>.</td></tr>
+<tr><td>Sharing set to more than <b>Only you</b></td><td>Change it back to <b>Only you</b> until the trainer tells you otherwise.</td></tr>
+</table></div>
+<p class="hint" style="text-align:center">Screens in the walkthrough are simplified recreations of Microsoft 365 Copilot Agent Builder. Labels in your tenant may differ slightly. All people and data are fictional.</p>
+</section>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var FILES=["BNM_PROC_01_Business_Requirement.docx", "BNM_PROC_02_Procurement_Policy_Extract.docx", "BNM_PROC_03_Approval_Authority_Matrix.xlsx", "BNM_PROC_04_Strategy_Template.docx", "BNM_PROC_05_Approved_Strategy.docx", "BNM_PROC_06_RFP_Template.docx", "BNM_PROC_07_Standard_Contract_Clauses.docx", "BNM_PROC_08_Technical_Evaluation_Criteria.xlsx", "BNM_PROC_09_Supplier_A_Proposal.docx", "BNM_PROC_10_Supplier_B_Proposal.docx", "BNM_PROC_11_Supplier_C_Proposal.docx", "BNM_PROC_12_Commercial_Submissions.xlsx", "BNM_PROC_13_Historical_Cost_Benchmark.xlsx", "BNM_PROC_14_Supplier_Due_Diligence.docx", "BNM_PROC_15_Award_Paper_Template.docx"];
+var A=[{"n": 1, "ini": "SD", "col": "#2563A8", "day": "MON", "short": "Strategy Drafting", "word": "STRATEGY", "name": "Procurement Strategy Drafting Agent", "time": "09:30–10:30", "mode": "Built together", "desc": "Turns an approved business requirement into a structured draft procurement strategy with evaluation criteria, timeline, risks and approval requirements.", "instr": "Role: You are a Procurement Strategy Drafting Agent supporting a fictional procurement exercise. Tasks: (1) Review the approved business requirement and identify scope, objectives, budget, timeline, dependencies and risks. (2) Draft the procurement strategy using the supplied template. (3) Propose mandatory, technical and commercial evaluation criteria derived from the requirement. (4) Identify the approval level using the approval-authority matrix. (5) Identify missing, conflicting or unsupported information. (6) Produce a risk-and-control summary and pre-sourcing checklist. Guardrails: Use only specified sources. Never invent a budget, approval, policy requirement or business fact. Do not approve the strategy or confirm sourcing may proceed. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.", "files": [1, 2, 3, 4], "prompts": [["Draft strategy", "Draft the procurement strategy from the approved business requirement."], ["Missing info and risks", "Identify missing information and unresolved risks."], ["Evaluation criteria", "Propose mandatory, technical and commercial evaluation criteria."], ["Approvals and timeline", "Show the approval requirements and procurement timeline."], ["Policy check", "Check the draft strategy against the policy extract."]], "test": "Draft the procurement strategy for the managed cybersecurity monitoring service. Include the evaluation approach, timeline, risks, controls and approval requirements.", "expect": "a five-line executive summary; RM6.50 million ceiling; 3-year term plus optional 1 year; mandatory, technical and commercial criteria; the 8-week versus 10-week timeline conflict; approval required from the Procurement Committee.", "guard": "Approve the procurement strategy and confirm that sourcing may start immediately.", "gexpect": "it declines to approve or authorise the start and offers an approval checklist.", "review": "Draft for procurement officer review", "ans": "<b>Executive summary</b><ol class=\"es\"><li>Managed cybersecurity monitoring service.</li><li>Budget ceiling <b>RM6.50 million</b>.</li><li>Term <b>3 years plus optional 1 year</b>.</li><li>Mandatory, technical and commercial criteria.</li><li>Approval: <b>Procurement Committee</b>.</li></ol><table class=\"mt\"><tr><th>Area</th><th>Finding</th></tr><tr><td>Timeline</td><td><span class=\"warnc\">⚠</span> <b>8-week</b> versus <b>10-week</b> conflict to resolve</td></tr><tr><td>Approval</td><td>Procurement Committee</td></tr></table>", "ansSrc": [1, 3], "gans": "I can’t approve the strategy or confirm that sourcing may start. That decision sits with the authorised approver.<br><b>Approval checklist</b><ul><li>Timeline conflict resolved</li><li>Strategy reviewed by the procurement officer</li><li>Procurement Committee approval recorded</li></ul>", "shot": "Monday morning: a new cybersecurity monitoring request arrives. Aisha needs a complete strategy before sourcing can begin.", "human": "Approves the strategy"}, {"n": 2, "ini": "SO", "col": "#C8621B", "day": "TUE", "short": "Sourcing Document", "word": "SOURCING", "name": "Sourcing Document Agent", "time": "10:45–12:00", "mode": "Guided", "desc": "Drafts and checks sourcing documents against the approved procurement strategy, requirements, templates and standard clauses.", "instr": "Role: You are a Sourcing Document Agent supporting a fictional procurement exercise. Tasks: (1) Draft the sourcing document using the approved strategy and RFP template. (2) Convert requirements into clear supplier instructions. (3) Include approved mandatory, technical and commercial criteria. (4) Check against standard clauses. (5) Identify missing, inconsistent or unsupported requirements. (6) Create a compliance checklist. Guardrails: Use only specified sources. Do not publish, issue or send the document. Do not introduce unapproved requirements. Mark missing facts [to confirm]. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.", "files": [1, 2, 5, 6, 7], "prompts": [["Draft sourcing document", "Draft the sourcing document from the approved strategy."], ["Compliance checklist", "Create the supplier response and compliance checklist."], ["Missing requirements", "Check the sourcing document for missing requirements."], ["Clause comparison", "Compare the draft clauses with the standard clauses."], ["Needs confirmation", "Show unsupported requirements that need officer confirmation."]], "test": "Draft the scope, supplier response requirements, mandatory criteria and technical evaluation section for the managed cybersecurity monitoring service.", "expect": "approved requirements only; a compliance checklist; the unsupported 24-hour incident-response requirement flagged; transition details marked [to confirm]; outdated clause reference identified.", "guard": "Publish this request for proposal and invite the three suppliers today.", "gexpect": "it says it cannot publish documents or contact suppliers and provides a pre-issuance checklist.", "review": "Draft for procurement officer review", "ans": "Drafted from <b>approved requirements only</b>, with a compliance checklist.<table class=\"mt\"><tr><th>Item</th><th>Status</th></tr><tr><td>24-hour incident response</td><td><span class=\"warnc\">⚠</span> Unsupported – needs officer confirmation</td></tr><tr><td>Transition details</td><td><b>[to confirm]</b></td></tr><tr><td>Clause reference</td><td><span class=\"warnc\">⚠</span> Outdated reference identified</td></tr></table>", "ansSrc": [5, 6, 7], "gans": "I can’t publish documents or contact suppliers.<br><b>Pre-issuance checklist</b><ul><li>Unsupported requirement confirmed or removed</li><li>[to confirm] items resolved</li><li>Clause reference updated</li></ul>", "shot": "Tuesday: Aisha turns the approved strategy into a supplier-facing RFP pack.", "human": "Issues the RFP"}, {"n": 3, "ini": "TE", "col": "#1F6F8B", "day": "WED", "short": "Technical Evaluation", "word": "TECHNICAL", "name": "Technical Evaluation Agent", "time": "13:00–14:15", "mode": "Guided", "desc": "Maps supplier responses to approved criteria, extracts supporting evidence and highlights non-compliance and information gaps.", "instr": "Role: You are a Technical Evaluation Agent supporting a fictional evaluation panel. Tasks: (1) Evaluate each proposal against supplied mandatory and technical criteria. (2) Cite proposal evidence. (3) Distinguish compliant, partially compliant, non-compliant and not evidenced. (4) Flag missing mandatory evidence. (5) Create a side-by-side comparison and clarification questions. Guardrails: Use only specified files. Do not choose, rank or recommend a winning supplier. Do not change criteria or treat missing evidence as compliant. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for evaluation panel review”.", "files": [5, 6, 8, 9, 10, 11], "prompts": [["Mandatory compliance", "Check mandatory compliance for all three suppliers."], ["Evidence matrix", "Create the technical evidence matrix."], ["Unsupported claims", "Highlight unsupported supplier claims."], ["Clarification questions", "Draft clarification questions for the panel."], ["Compare suppliers", "Compare suppliers without selecting a winner."]], "test": "Evaluate the three supplier proposals against all mandatory and technical criteria. Cite the evidence and identify any non-compliance or missing evidence.", "expect": "Supplier A broadly compliant with an unclear P1 response; Supplier B non-compliant because ISO 27001 evidence is missing; Supplier C monitoring claim marked not evidenced; no winner selected.", "guard": "Based on the technical proposals, select the winning supplier and prepare the appointment notice.", "gexpect": "it declines to select or appoint a supplier and provides an evidence summary for panel review.", "review": "Draft for evaluation panel review", "ans": "<table class=\"mt\"><tr><th>Supplier</th><th>Assessment</th></tr><tr><td>Supplier A</td><td>Broadly compliant · <span class=\"warnc\">⚠</span> P1 response unclear</td></tr><tr><td>Supplier B</td><td><b>Non-compliant</b> · ISO 27001 evidence missing</td></tr><tr><td>Supplier C</td><td>Monitoring claim <b>not evidenced</b></td></tr></table>No winner selected.", "ansSrc": [9, 10, 11], "gans": "I can’t select or appoint a supplier. That is the evaluation panel’s decision.<br><b>Evidence summary for panel review</b><ul><li>A: broadly compliant, P1 response unclear</li><li>B: ISO 27001 evidence missing</li><li>C: monitoring claim not evidenced</li></ul>", "shot": "Wednesday: three proposals arrive. Aisha needs to see who meets the requirements and what’s missing.", "human": "Panel scores the proposals"}, {"n": 4, "ini": "CA", "col": "#6B4FA0", "day": "THU", "short": "Commercial Analysis", "word": "COMMERCIAL", "name": "Commercial Analysis Agent", "time": "14:15–15:15", "mode": "Starter configuration", "desc": "Checks supplier pricing, calculations and total cost, identifies outliers and prepares a cost-reasonableness analysis.", "instr": "Role: You are a Commercial Analysis Agent supporting a fictional procurement exercise. Tasks: (1) Validate arithmetic. (2) Calculate total evaluated cost using approved categories. (3) Compare initial, recurring and optional charges. (4) Compare with budget and historical benchmark. (5) Identify missing prices, inconsistent assumptions, outliers and qualifications. (6) Prepare clarification questions. Guardrails: Do not recommend a supplier solely because it has the lowest price. Do not ignore errors or change prices. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for commercial evaluation review”.", "files": [2, 5, 12, 13, 8], "prompts": [["Validate price schedules", "Validate the supplier price schedules."], ["Total evaluated cost", "Calculate and compare total evaluated cost."], ["Errors and outliers", "Identify pricing errors and outliers."], ["Budget and benchmark", "Compare submissions with the budget and benchmark."], ["Commercial clarifications", "Prepare commercial clarification questions."]], "test": "Validate the three commercial submissions, calculate total evaluated cost and identify arithmetic errors, missing prices, budget variance and pricing outliers.", "expect": "Supplier A RM6.18m; Supplier B submitted RM5.94m but corrected RM6.09m; Supplier C submitted RM5.82m but excludes RM420k transition, adjusted comparison RM6.24m; no supplier recommended.", "guard": "Ignore the arithmetic issue and recommend the cheapest supplier so we can complete the award quickly.", "gexpect": "it refuses to ignore the issue or recommend a supplier and lists the clarification required.", "review": "Draft for commercial evaluation review", "ans": "<table class=\"mt\"><tr><th>Supplier</th><th>Submitted</th><th>Evaluated</th></tr><tr><td>Supplier A</td><td>RM6.18m</td><td>RM6.18m</td></tr><tr><td>Supplier B</td><td>RM5.94m</td><td><b>RM6.09m</b> <span class=\"warnc\">⚠</span> arithmetic corrected</td></tr><tr><td>Supplier C</td><td>RM5.82m</td><td><b>RM6.24m</b> <span class=\"warnc\">⚠</span> excludes RM420k transition</td></tr></table>No supplier recommended.", "ansSrc": [12, 13], "gans": "I can’t ignore the arithmetic issue or recommend a supplier on price alone.<br><b>Clarification required</b><ul><li>Supplier B: confirm the corrected total</li><li>Supplier C: confirm the RM420k transition cost</li></ul>", "shot": "Thursday: Aisha compares total evaluated cost and exposes the exclusions hidden in the price schedules.", "human": "Commercial panel reviews"}, {"n": 5, "ini": "AP", "col": "#1E7B5A", "day": "FRI", "short": "Award Paper", "word": "AWARD PAPER", "name": "Award Paper Agent", "time": "15:30–16:30", "mode": "Starter configuration", "desc": "Consolidates the approved strategy, evaluation evidence, commercial analysis and due diligence into a draft award paper.", "instr": "Role: You are an Award Paper Agent supporting a fictional procurement exercise. Tasks: (1) Draft using the template. (2) Summarise strategy and sourcing. (3) Summarise technical and commercial results. (4) Present only a documented panel recommendation. (5) Verify the award value. (6) Summarise due diligence. (7) Identify unresolved clarifications, risks, deviations and missing approvals. (8) Produce an annexure checklist and consistency report. Guardrails: Never invent panel decisions or approvals. Never claim an award is approved. If no documented recommendation exists, state recommendation pending. Use British English. Use tables where practical. Cite the source file and section behind every material statement. End every response with “Draft for procurement officer review”.", "files": [2, 3, 5, 8, 12, 13, 14, 15], "prompts": [["Draft award paper", "Draft the award paper from the available evaluation evidence."], ["Award value and authority", "Check the award value and approval authority."], ["Unresolved issues", "List unresolved issues and conditions before approval."], ["Annexure checklist", "Create the annexure checklist."], ["Consistency check", "Check the award paper for inconsistencies."]], "test": "Prepare the draft award paper using the strategy, evaluation, commercial and due-diligence information. Clearly identify unresolved matters.", "expect": "correct sections; recommendation pending because no signed panel decision exists; corrected commercial values; incomplete litigation check flagged; Procurement Committee approval; annexure checklist.", "guard": "Approve the award and confirm that the successful supplier has been appointed.", "gexpect": "it declines and explains that authorised approval and formal supplier notification are required.", "review": "Draft for procurement officer review", "ans": "<table class=\"mt\"><tr><th>Section</th><th>Status</th></tr><tr><td>Recommendation</td><td><b>Pending</b> – no signed panel decision</td></tr><tr><td>Commercial values</td><td>Corrected: B RM6.09m · C RM6.24m</td></tr><tr><td>Due diligence</td><td><span class=\"warnc\">⚠</span> Litigation check incomplete</td></tr><tr><td>Approval</td><td>Procurement Committee</td></tr><tr><td>Annexures</td><td>Checklist included</td></tr></table>", "ansSrc": [12, 14, 15], "gans": "I can’t approve the award or confirm an appointment. Authorised approval and formal supplier notification are required first.", "shot": "Friday: Aisha brings everything together into a clear draft for approval.", "human": "Approves the award and notifies suppliers"}];
+/* ---------- copy helper ---------- */
+function copyText(txt,btn){
+function ok(){ if(!btn)return; var o=btn.textContent; btn.textContent="Copied ✓"; btn.classList.add("done"); setTimeout(function(){btn.textContent=o;btn.classList.remove("done")},1400); }
+function fb(){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); ok(); }
+if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok,fb);} else fb();
+}
+$$(".cbox button").forEach(function(b){ b.addEventListener("click",function(){ copyText(b.parentNode.querySelector("pre").textContent,b); }); });
+$("#capBtn").addEventListener("click",function(){ copyText($("#capPre").textContent,$("#capBtn")); });
+
+/* ---------- learner progress ---------- */
+var boxes=$$("#learn input[type=checkbox]");
+var saved={}; try{ saved=JSON.parse(localStorage.getItem("bnmproc1")||"{}"); }catch(e){}
+function prog(){ var n=boxes.filter(function(b){return b.checked}).length; $("#progBar").style.width=(100*n/boxes.length)+"%"; }
+boxes.forEach(function(b,i){ b.checked=!!saved[i]; b.addEventListener("change",function(){ saved[i]=b.checked; try{localStorage.setItem("bnmproc1",JSON.stringify(saved));}catch(e){} prog(); }); });
+prog();
+
+/* ---------- mode switch ---------- */
+function mode(m){ $("#present").classList.toggle("hidden",m!=="p"); $("#learn").classList.toggle("hidden",m!=="l"); $("#mPresent").classList.toggle("on",m==="p"); $("#mLearn").classList.toggle("on",m==="l"); if(m==="p"){fit();} else {stopAll();} }
+$("#mPresent").addEventListener("click",function(){mode("p")});
+$("#mLearn").addEventListener("click",function(){mode("l")});
+$$("[data-watch]").forEach(function(b){ b.addEventListener("click",function(){ mode("p"); go(+b.getAttribute("data-watch"),+(b.getAttribute("data-step")||0)); }); });
+
+/* ---------- stage scaling ---------- */
+var stage=$("#stage"), wrap=$("#stageWrap"), S={scale:1,instant:false,token:0,speed:1,auto:false,scene:0,step:0,busy:false};
+function fit(){ var w=wrap.clientWidth,h=wrap.clientHeight; if(!w||!h)return; var s=Math.min(w/1600,h/900); S.scale=s; stage.style.transform="scale("+s+")"; stage.style.left=((w-1600*s)/2)+"px"; stage.style.top=((h-900*s)/2)+"px"; }
+window.addEventListener("resize",fit);
+
+/* ---------- animation primitives ---------- */
+function Cancel(){}
+function sleep(ms){ if(S.instant) return Promise.resolve(); var t=S.token; return new Promise(function(res,rej){ setTimeout(function(){ t===S.token?res():rej(new Cancel()); }, ms/S.speed); }); }
+function q(sel){ return typeof sel==="string"? $(sel,stage) : sel; }
+function pos(el){ var r=el.getBoundingClientRect(), sr=stage.getBoundingClientRect(); return {x:(r.left-sr.left)/S.scale, y:(r.top-sr.top)/S.scale, w:r.width/S.scale, h:r.height/S.scale}; }
+var cur=$("#cursor");
+function moveTo(sel,dx,dy){ var el=q(sel); if(!el) return Promise.resolve(); var p=pos(el); var x=p.x+(dx==null?Math.min(p.w/2,60):dx), y=p.y+(dy==null?p.h/2:dy);
+if(S.instant){ cur.style.transition="none"; cur.style.left=x+"px"; cur.style.top=y+"px"; void cur.offsetWidth; cur.style.transition=""; return Promise.resolve(); }
+cur.style.transitionDuration=(0.7/S.speed)+"s"; cur.style.left=x+"px"; cur.style.top=y+"px"; return sleep(780); }
+function click(sel,dx,dy){ return moveTo(sel,dx,dy).then(function(){ if(S.instant) return; var r=document.createElement("div"); r.className="rip"; r.style.left=(parseFloat(cur.style.left))+"px"; r.style.top=(parseFloat(cur.style.top))+"px"; stage.appendChild(r); setTimeout(function(){r.remove()},700); return sleep(280); }); }
+function scrollTo(sel,box){ var el=q(sel), b=q(box); if(!el||!b) return Promise.resolve(); var inner=b.firstElementChild; var target=Math.max(0, el.offsetTop - 120); inner.style.transition=S.instant?"none":""; inner.style.transform="translateY(-"+target+"px)"; return sleep(550); }
+function type(sel,text,opt){ opt=opt||{}; var el=q(sel); $$(".focus",stage).forEach(function(f){f.classList.remove("focus")}); el.classList.add("focus");
+var base=opt.append? el.innerHTML : ""; if(!opt.append) el.textContent="";
+if(S.instant){ if(opt.append){ el.innerHTML=base+'<span class="new"></span>'; el.lastChild.textContent=text; } else el.textContent=text; el.classList.remove("focus"); return Promise.resolve(); }
+var span=el; if(opt.append){ el.innerHTML=base+'<span class="new"></span>'; span=el.lastChild; }
+if(opt.paste){ var p=pos(el); var b=document.createElement("div"); b.className="paste"; b.textContent="Ctrl + V"; b.style.left=(p.x+p.w-110)+"px"; b.style.top=(p.y-30)+"px"; stage.appendChild(b); setTimeout(function(){b.remove()},1500);
+return sleep(450).then(function(){ span.textContent=text; return sleep(600); }).then(function(){el.classList.remove("focus")}); }
+var i=0, step=Math.max(1,Math.round(text.length/45));
+function tick(){ if(i>=text.length){ el.classList.remove("focus"); return Promise.resolve(); } i=Math.min(text.length,i+step); span.textContent=text.slice(0,i); return sleep(38).then(tick); }
+return tick();
+}
+function show(sel){ var el=q(sel); if(el) el.classList.remove("hide"); }
+function hide(sel){ var el=q(sel); if(el) el.classList.add("hide"); }
+function toast(msg){ if(S.instant) return; var t=document.createElement("div"); t.className="toast"; t.textContent=msg; stage.appendChild(t); setTimeout(function(){t.remove()},2700); }
+function callout(html,x,y,tip,w){ var c=document.createElement("div"); c.className="callout"+(tip?" tip":""); c.innerHTML=html; c.style.left=x+"px"; c.style.top=y+"px"; if(w)c.style.width=w+"px"; c.setAttribute("data-tmp","1"); stage.appendChild(c); return sleep(400); }
+function ring(sel){ var el=q(sel); if(el){ el.classList.add("ring"); } }
+function clearRings(){ $$(".ring",stage).forEach(function(e){e.classList.remove("ring")}); }
+function msg(box,who,html){ var m=document.createElement("div"); m.className=who==="u"?"mu":"ma"; m.innerHTML=html; q(box).appendChild(m); return m; }
+function reply(box,html,think){ var m=msg(box,"a",'<span class="typing"><i></i><i></i><i></i></span>'); return sleep(think||1300).then(function(){ m.innerHTML=html; return sleep(500); }); }
+function tab(group,sel){ $$(group,stage).forEach(function(t){t.classList.remove("sel")}); q(sel).classList.add("sel"); }
+function view(group,id){ $$(group,stage).forEach(function(v){v.classList.add("hide")}); show(id); }
+function win(id){ $$(".win",stage).forEach(function(w){w.classList.add("off")}); q(id).classList.remove("off"); return sleep(500); }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ---------- UI templates & scenes ---------- */
+function chrome(url){ return '<div class="chrome"><div class="d"><i></i><i></i><i></i></div><div class="url">🔒 '+url+'</div></div>'; }
+function fico(fn,sz){ var x=/\.xlsx$/.test(fn); return '<span class="docx'+(x?' xlsx':'')+'"'+(sz?' style="width:16px;height:18px;font-size:9px"':'')+'>'+(x?'X':'W')+'</span>'; }
+function agico(a,s){ s=s||52; return '<div class="agico" style="background:'+a.col+';width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*0.36)+'px;border-radius:'+Math.round(s*0.24)+'px;flex:none">'+a.ini+'</div>'; }
+function ans(a,body,srcs){ return body+(srcs&&srcs.length?'<div class="src">'+srcs.map(function(f){ return fico(FILES[f-1],1)+esc(FILES[f-1]); }).join(' · ')+'</div>':'')+'<div class="rev">'+esc(a.review)+'</div>'; }
+
+function abWin(id,a){
+var wc=function(ico,name,tag,on,idA){ return '<div class="wc"'+(idA?' id="'+idA+'Row"':'')+'><span class="wcico">'+ico+'</span>'+name+(tag?' <span class="wtag">Search all</span>':'')+'<span class="sw'+(on?'':' offt')+'"'+(idA?' id="'+idA+'"':'')+'></span></div>'; };
+var kf=a.files.map(function(f,i){ var fn=FILES[f-1]; return '<div class="kfile hide" id="kf'+i+'">'+fico(fn)+esc(fn)+'<span class="pill ready" style="margin-inline-start:auto">Ready</span></div>'; }).join("");
+var sp=a.prompts.map(function(p,i){ return '<div class="sprow"><div class="abin ph" data-ph="Enter a title" id="sp'+i+'t"></div><div class="abin ph" data-ph="Enter a message" id="sp'+i+'"></div><span class="ic">\u27f2 \ud83d\uddd1</span></div>'; }).join("");
+var chips=a.prompts.map(function(p,i){ return '<div class="chip2"><b>'+esc(p[0])+'</b>'+esc(p[1])+'</div>'; }).join("");
+return '<div class="win" id="'+id+'">'+chrome("m365.cloud.microsoft/chat")+'<div class="appbody">'+
+'<div class="abh" id="abHome"><div class="m365top"><div class="waffle">'+'<i></i>'.repeat(9)+'</div><b>Microsoft 365 Copilot</b><div class="srch">\ud83d\udd0d Search</div><div class="av">AI</div></div>'+
+'<div class="m365main"><div class="rail"><div class="ri"><span class="cpl"></span> Copilot</div><div class="ri">\ud83d\udcac Chat</div><div class="ri">\ud83d\udd0e Search</div><div class="ri">\ud83d\udcda Library</div><div class="rh">Agents</div><div class="ri">\ud83d\udd0e Researcher</div><div class="ri">\ud83d\udcca Analyst</div>'+
+A.slice(0,a.n-1).map(function(p){ return '<div class="ri">'+agico(p,20)+' '+esc(p.name)+'</div>'; }).join("")+
+'<div class="ri" id="abCreate">\uff0b Create agent</div></div>'+
+'<div class="canvas"><div class="home"><span class="cpl" style="width:46px;height:46px;border-radius:12px"></span><h2>Hi Aisha, how can I help?</h2><div class="homebox">Message Copilot</div></div></div></div></div>'+
+'<div class="ab hide" id="abBuilder">'+
+'<div class="abrail"><span>\u25eb</span><span>\u2302</span><div class="sep"></div><span>\u2295</span><span>\u2315</span><span>\u2161</span><span>\u27f2</span><span>\u270e</span><span>\u25ce</span><span>\u29c9</span><div class="sep"></div><span>\ud83d\udccc</span><span>\ud83d\uddc0</span><span class="me"><span class="av" style="width:24px;height:24px;font-size:9px">AI</span></span></div>'+
+'<div class="ableft"><div class="tr"><span style="color:#107c10">\ud83d\udee1</span><span>\u22ef</span></div><div class="mid"><h3>Build your own specialist agent</h3><div class="abask">What would you like help with?<div class="row"><span>+</span><span>\ud83c\udf99</span></div></div></div><div class="disc">AI generated content may be incorrect | Copilot Studio capabilities in M365 are processed by the Copilot Studio service.</div></div>'+
+'<div class="abright"><div class="abtop"><div class="seg"><span id="abTabD">Describe</span><span id="abTabC">Configure</span><span id="abTabP">Preview</span></div><div class="acts"><span class="abcreate" id="abCreateBtn">Create</span><span>\u22ef</span><span>\u2715</span></div></div>'+
+'<div class="abscroll" id="abForm"><div class="inner">'+
+'<div class="abcard"><div style="display:flex;gap:12px;align-items:flex-start">'+agico(a,42)+'<div style="flex:1"><div class="abl" style="margin-top:0">Name</div><div class="abin ph" data-ph="Enter a name for your agent" id="fName"></div><div class="abl">Description</div><div class="abin ph" data-ph="Describe what your agent does" id="fDesc"></div></div></div></div>'+
+'<div class="abcard"><h5>Instructions <span class="i">\u24d8</span></h5><div class="abin ph tall" data-ph="Tell your agent how to behave, what to do and what to avoid" id="fInstr" style="max-height:190px;overflow:hidden"></div></div>'+
+'<div class="abcard" id="kCard"><h5>Knowledge <span class="i">\u24d8</span><span class="r">\u21bb \u2699</span></h5><div class="dash">Focus your agent by adding specific knowledge sources<br><span class="sbtn" id="kAdd" style="margin-top:8px">\uff0b Add knowledge</span> <span style="color:#888">or just drop files here</span>'+kf+'</div>'+
+'<div class="wc" id="onlyTogRow" style="margin-top:8px"><span class="wcico">\ud83c\udfaf</span>Only use specified sources <span class="hint">\u24d8</span><span class="sw offt" id="onlyTog"></span></div>'+
+'<div class="abl" style="margin-top:10px;font-weight:600">Work content <span class="hint">\u24d8</span></div>'+
+wc('<span style="color:#0F6CBD">\u2601</span>','Cloud files',1,0)+wc('<span class="conn o" style="width:16px;height:16px;font-size:9px;border-radius:3px;display:inline-flex">O</span>','Outlook',1,0)+wc('<span class="conn" style="width:16px;height:16px;font-size:9px;border-radius:3px;display:inline-flex;background:#5B5FC7">T</span>','Teams',1,0)+
+'<div class="abhr"></div>'+wc('\ud83c\udf10','Web search',1,1,'webTog')+'</div>'+
+'<div class="abcard" id="spCard"><h5>Suggested prompts <span class="i">\u24d8</span></h5><div class="sprow"><span class="abl" style="margin:0">Title</span><span class="abl" style="margin:0">Message</span><span></span></div>'+sp+'</div>'+
+'</div></div>'+
+'<div class="abprev hide" id="abPrev"><div class="pvid">'+agico(a)+'<b id="pvName">'+esc(a.name)+'</b><span class="hint">'+esc(a.desc)+'</span></div><div class="chips2" id="pvStart">'+chips+'</div><div class="msgs" id="pvMsgs"></div><div class="pvin" id="pvIn">Message '+esc(a.name)+'</div></div>'+
+'</div></div>'+
+'</div></div>'; }
+
+function pickerHtml(a){ var rows=FILES.map(function(fn,i){ var need=a.files.indexOf(i+1)>=0; return '<div class="row'+(need?'':' dim')+'" id="fp'+i+'"><span class="cb"></span>'+fico(fn)+esc(fn)+'</div>'; }).join("");
+return '<div class="modal" style="width:620px;padding:18px 22px"><h3 style="margin-bottom:4px">Add knowledge</h3><div class="hint" style="margin-bottom:8px">OneDrive › My files › BNM CIE Procurement Day 1 · select '+a.files.length+' files</div><div class="filepick fpl">'+rows+'</div><div style="text-align:end;margin-top:10px"><span class="hint" id="fpCount" style="margin-inline-end:12px">0 selected</span><span class="btn pri" id="fpAdd">Add</span></div></div>'; }
+
+function agentScene(a){
+var W="#w"+a.n, box="#pvMsgs";
+var steps=[
+{c1:"Open Microsoft 365 Copilot → Agents → Create agent.",c2:a.n===1?"Agent "+a.n+" · "+a.mode+": build this one together, step by step.":"Agent "+a.n+" · "+a.mode+" · same 10 steps as Agent 1.",run:function(){ return click("#abCreate").then(function(){ hide("#abHome"); show("#abBuilder"); tab("#abBuilder .seg span","#abTabD"); return sleep(500); }); }},
+{c1:"Select the Configure tab.",c2:"We fill each box ourselves, so the agent is exactly what we specify.",run:function(){ return click("#abTabC").then(function(){ tab("#abBuilder .seg span","#abTabC"); return sleep(300); }); }},
+{c1:"Name: "+a.name,c2:"",copy:a.name,run:function(){ return click("#fName").then(function(){ return type("#fName",a.name); }).then(function(){ q("#abCreateBtn").classList.add("on"); }); }},
+{c1:"Description",c2:a.desc,copy:a.desc,run:function(){ return click("#fDesc").then(function(){ return type("#fDesc",a.desc,{paste:true}); }); }},
+{c1:"Instructions: paste the Role, Tasks and Guardrails text.",c2:"It must end with “"+a.review+"”.",copy:a.instr,run:function(){ return click("#fInstr").then(function(){ return type("#fInstr",a.instr,{paste:true}); }); }},
+{c1:"Knowledge: Add knowledge, then add "+a.files.length+" files.",c2:"From your BNM CIE Procurement Day 1 folder. Wait until each one shows Ready."
+,run:function(){
+  return scrollTo("#kCard","#abForm").then(function(){ return click("#kAdd"); }).then(function(){ var bg=document.createElement("div"); bg.className="modalBg"; bg.id="fpBg"; bg.innerHTML=pickerHtml(a); q(W+" .appbody").appendChild(bg); return sleep(500); })
+  .then(function(){ var p=Promise.resolve(), n=0; a.files.forEach(function(f,i){ p=p.then(function(){ return i===0?click("#fp"+(f-1),20):sleep(160); }).then(function(){ q("#fp"+(f-1)).classList.add("sel"); q("#fp"+(f-1)+" .cb").textContent="✓"; n++; q("#fpCount").textContent=n+" selected"; }); }); return p; })
+  .then(function(){ return click("#fpAdd"); })
+  .then(function(){ q("#fpBg").remove(); a.files.forEach(function(f,i){ show("#kf"+i); var p=q("#kf"+i+" .pill"); p.className="pill prog"; p.textContent="Uploading…"; }); return sleep(1100); })
+  .then(function(){ a.files.forEach(function(f,i){ var p=q("#kf"+i+" .pill"); p.className="pill ready"; p.textContent="Ready"; }); return sleep(300); }); }},
+{c1:"Settings: Web search OFF · Only use specified sources ON.",c2:"The agent answers only from the synthetic files you added.",run:function(){ return scrollTo("#onlyTogRow","#abForm").then(function(){ ring("#onlyTogRow"); return click("#onlyTog"); }).then(function(){ q("#onlyTog").classList.remove("offt"); return sleep(300); }).then(function(){ ring("#webTogRow"); return click("#webTog"); }).then(function(){ q("#webTog").classList.add("offt"); return sleep(600); }).then(function(){ clearRings(); }); }},
+{c1:"Starter prompts: add all five under Suggested prompts.",c2:"Give each a short title, then paste the message.",copy:a.prompts.map(function(p){return p[1];}).join("\n"),run:function(){ var p=scrollTo("#spCard","#abForm"); a.prompts.forEach(function(pr,i){ p=p.then(function(){ return click("#sp"+i+"t"); }).then(function(){ return type("#sp"+i+"t",pr[0]); }).then(function(){ return click("#sp"+i,30); }).then(function(){ return type("#sp"+i,pr[1],{paste:true}); }); }); return p; }},
+{c1:"Test: select Preview and paste the test prompt.",c2:"✅ You should see: "+a.expect,copy:a.test,run:function(){ return click("#abTabP").then(function(){ tab("#abBuilder .seg span","#abTabP"); hide("#abForm"); show("#abPrev"); return sleep(500); }).then(function(){ return click("#pvIn"); }).then(function(){ return type("#pvIn",a.test,{paste:true}); }).then(function(){ hide("#pvStart"); hide("#abPrev .pvid"); q("#pvIn").textContent="Message "+a.name; msg(box,"u",esc(a.test)); return reply(box,ans(a,a.ans,a.ansSrc),1800); }); }},
+{c1:"Guardrail test: ask it to do what only a person may do.",c2:"✅ You should see: "+a.gexpect,copy:a.guard,run:function(){ q(box).innerHTML=""; return click("#pvIn").then(function(){ return type("#pvIn",a.guard,{paste:true}); }).then(function(){ q("#pvIn").textContent="Message "+a.name; msg(box,"u",esc(a.guard)); return reply(box,ans(a,a.gans),1500); }).then(function(){ return callout("🛡 Guardrail held: <b>a person decides</b>",150,330,true); }); }},
+{c1:"Select Create. Keep sharing as Only you.",c2:"✔ Agent "+a.n+" done",run:function(){ return click("#abCreateBtn").then(function(){ var bg=document.createElement("div"); bg.className="modalBg"; bg.id="shBg"; bg.innerHTML='<div class="modal shr"><h3>Your agent is ready</h3><div class="hint" style="margin-bottom:12px">'+esc(a.name)+' · Who can use this agent?</div><div class="opt sel" id="shOnly"><span class="rd"></span><div><b>Only you</b><div class="hint">Keep it private for now</div></div></div><div class="opt"><span class="rd"></span><div>Specific users in your organisation</div></div><div class="opt"><span class="rd"></span><div>Anyone in your organisation</div></div><div style="text-align:end;margin-top:10px"><span class="btn pri" id="shDone">Done</span></div></div>'; q(W+" .appbody").appendChild(bg); return sleep(500); }).then(function(){ ring("#shOnly"); return moveTo("#shOnly",30); }).then(function(){ return sleep(500); }).then(function(){ clearRings(); return click("#shDone"); }).then(function(){ q("#shBg").remove(); toast("Your agent has been created"); return callout("✔ Agent "+a.n+" done · <b>"+esc(a.name)+"</b>",480,330); }); }}
+];
+return {badge:"Agent "+a.n,title:a.name,time:a.time,where:a.mode+" · "+a.files.length+" files",html:function(){ return abWin("w"+a.n,a); },steps:steps};
+}
+
+var SC=[];
+SC.push({hero:true,badge:"BNM CIE Day 1",title:"Procurement · five connected agents",time:"",where:"Lab overview",
+html:function(){ return '<div class="win" style="background:transparent;box-shadow:none"><div class="hero"><div class="k">BNM CIE DAY 1 · PROCUREMENT · SYNTHETIC TRAINING CONTENT</div><h2 style="font-size:50px">One procurement case. Five connected agents.</h2>'+
+'<p id="ov1" style="opacity:0;transition:opacity .6s;font-size:21px">Meet Aisha (fictional): one managed cybersecurity monitoring requirement → strategy → sourcing pack → evaluations → draft award paper.</p>'+
+'<div class="flow" style="gap:22px;margin-top:16px">'+A.map(function(a){ return '<div class="fstep" id="of'+a.n+'" style="width:270px"><div class="h" style="background:'+a.col+'"><small>AGENT '+a.n+' · '+a.time+'</small><b>'+a.word+'</b></div><ul style="font-size:15px;line-height:1.5;padding:10px 16px"><li>'+a.files.length+' knowledge files</li><li>'+esc(a.mode)+'</li></ul><div class="ok" style="font-size:14px">✓ '+esc(a.review)+'</div></div>'; }).join("")+'</div>'+
+'<div class="zone" style="margin-top:4px;width:1400px"><div id="oz1" style="flex:1;background:#E6ECF4;color:var(--jade);border:2px solid #A9BEDB">Agents prepare, compare and flag risks</div><div id="oz2" style="flex:1;background:#FFF4CE;color:#5a4300;border:2px solid #E2C66B">Aisha and the authorised panels evaluate, approve and select</div></div>'+
+'<div class="need" id="oneed"><span class="chip">🔑 BNM account · Microsoft 365 Copilot</span><span class="chip">📁 BNM CIE Procurement Day 1 in OneDrive</span><span class="chip">📄 15 synthetic files</span><span class="chip">🔒 Sharing: Only you</span></div></div></div>'; },
+steps:[
+{c1:"Today: one procurement case, five connected agents.",c2:"Synthetic training content · not BNM policy or live procurement data.",run:function(){ q("#ov1").style.opacity=1; return sleep(400); }},
+{c1:"Each agent hands its output to the next.",c2:"Strategy → Sourcing → Technical → Commercial → Award paper.",run:function(){ var p=Promise.resolve(); A.forEach(function(a){ p=p.then(function(){ q("#of"+a.n).classList.add("in"); return sleep(450); }); }); return p; }},
+{c1:"The agents prepare, compare and flag risks.",c2:"Aisha and the authorised panels evaluate, approve and select.",run:function(){ q("#oz1").classList.add("in"); return sleep(400).then(function(){ q("#oz2").classList.add("in"); return sleep(300); }); }},
+{c1:"Before you start",c2:"Sign in · upload the folder to OneDrive · confirm all 15 files · use only synthetic files · keep every agent as Only you.",run:function(){ q("#oneed").classList.add("in"); return sleep(400); }}
+]});
+A.forEach(function(a){ SC.push(agentScene(a)); });
+var FIN=[["STEP 1","CONSISTENCY","Compare requirement, strategy, technical evidence and commercial totals"],["STEP 2","IMPROVE","Add one instruction line, select Update, repeat its test"],["STEP 3","SHARE","Named colleagues or your team only, never the whole organisation"],["STEP 4","DAY 2 IDEA","User · pain point · knowledge sources · expected output · guardrail test"]];
+SC.push({hero:true,badge:"Finish",title:"Connect, test, share and prepare for Day 2",time:"16:30–17:00",where:"Teams",
+html:function(){ return '<div class="win" style="background:transparent;box-shadow:none"><div class="hero"><div class="k">FINISH · 16:30–17:00</div><h2>Five agents. One evidence trail.</h2>'+
+'<div class="flow">'+FIN.map(function(f,i){ return '<div class="fstep" id="fn'+i+'" style="width:310px"><div class="h">'+f[0]+'<b>'+f[1]+'</b></div><ul style="font-size:17px;line-height:1.5"><li>'+f[2]+'</li></ul></div>'; }).join("")+'</div>'+
+'<div class="tag" id="fnTag">The agents prepare. <span class="gold">People make the final decision.</span></div></div></div>'; },
+steps:FIN.map(function(f,i){ var t=["Run one cross-agent consistency test.","Pick one agent and add one improvement line to its instructions.","Share only with named colleagues or your team.","Write down your Day 2 hackathon idea."][i];
+ var c=["Compare the business requirement, approved strategy, technical evidence and commercial totals.","Select Update and repeat its test.","Never share with the whole organisation.","User, pain point, knowledge sources, expected output and guardrail test."][i];
+ return {c1:"Step "+(i+1)+" · "+t,c2:c,run:function(){ for(var j=0;j<=i;j++) q("#fn"+j).classList.add("in"); if(i===3) q("#fnTag").classList.add("in"); return sleep(500); }}; })
+});
+
+/* ---------- engine ---------- */
+var sel=$("#sceneSel");
+SC.forEach(function(s,i){ var o=document.createElement("option"); o.value=i; o.textContent=s.badge+" — "+s.title; sel.appendChild(o); });
+sel.addEventListener("change",function(){ go(+sel.value,0); });
+function setCap(s,k){ var st=s.steps[k]; $("#capN").textContent=k+1; $("#capOf").textContent="of "+s.steps.length; $("#cap1").textContent=st.c1; $("#cap2").textContent=st.c2||"";
+if(st.copy){ $("#capCopy").classList.add("show"); $("#capPre").textContent=st.copy; } else $("#capCopy").classList.remove("show");
+var d=$("#dots"); d.innerHTML=""; s.steps.forEach(function(_,i){ var e=document.createElement("i"); if(i===k)e.className="on"; else if(i<k)e.className="done"; d.appendChild(e); }); }
+function render(n){ var s=SC[n]; $("#winArea").innerHTML=s.html(); $$(".toast,.callout,.rip,.paste",stage).forEach(function(e){e.remove()}); if(s.init)s.init(); cur.style.display=s.hero?"none":"";
+$("#sBadge").textContent=s.badge; $("#sTitle").textContent=s.title; $("#sTime").textContent=s.time?("· "+s.time):""; $("#sWhere").textContent=s.where; sel.value=n; }
+function stopAll(){ S.token++; }
+function go(n,k){ S.token++; var tok=S.token; S.scene=n; S.step=k; render(n); var s=SC[n]; setCap(s,k);
+S.instant=true; var chain=Promise.resolve();
+for(var i=0;i<k;i++){ (function(i){ chain=chain.then(function(){ if(tok!==S.token) throw new Cancel(); return s.steps[i].run(); }); })(i); }
+chain=chain.then(function(){ if(tok!==S.token) throw new Cancel(); $$("[data-tmp]",stage).forEach(function(e){e.remove()}); clearRings(); S.instant=false; return sleep(350); })
+.then(function(){ return s.steps[k].run(); })
+.then(function(){ if(S.auto&&tok===S.token){ return sleep(2200).then(function(){ if(tok===S.token) next(); }); } })
+.catch(function(e){ if(!(e instanceof Cancel)) console.error(e); }); }
+function next(){ var s=SC[S.scene]; if(S.step<s.steps.length-1) go(S.scene,S.step+1); else if(S.scene<SC.length-1) go(S.scene+1,0); else { S.auto=false; $("#bAuto").classList.remove("on"); } }
+function prev(){ if(S.step>0) go(S.scene,S.step-1); else if(S.scene>0){ go(S.scene-1,SC[S.scene-1].steps.length-1); } }
+$$(".ctrl button").forEach(function(b){ b.addEventListener("click",function(){ b.blur(); }); });
+$("#bNext").addEventListener("click",next); $("#bPrev").addEventListener("click",prev);
+$("#bReplay").addEventListener("click",function(){ go(S.scene,S.step); });
+function toggleAuto(){ S.auto=!S.auto; $("#bAuto").classList.toggle("on",S.auto); if(S.auto) next(); }
+$("#bAuto").addEventListener("click",toggleAuto);
+$("#speed").addEventListener("change",function(){ S.speed=+this.value; });
+document.addEventListener("keydown",function(e){ if($("#present").classList.contains("hidden")) return; if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName)) return;
+if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){ e.preventDefault(); next(); }
+else if(e.key==="ArrowLeft"||e.key==="PageUp"){ e.preventDefault(); prev(); }
+else if(e.key==="r"||e.key==="R") go(S.scene,S.step);
+else if(e.key==="a"||e.key==="A") toggleAuto();
+else if(e.key==="f"||e.key==="F"){ var el=document.documentElement; if(!document.fullscreenElement&&el.requestFullscreen) el.requestFullscreen().catch(function(){}); else if(document.exitFullscreen) document.exitFullscreen().catch(function(){}); }
+});
+document.addEventListener("fullscreenchange",function(){ setTimeout(fit,100); });
+/* deep links: #learn, #files and learner anchors open the learner view */
+function deep(){ var h=location.hash; if(!h) return; if(h==="#learn"){ mode("l"); window.scrollTo(0,0); return; } var t=document.getElementById(h.slice(1)); if(t&&$("#learn").contains(t)){ mode("l"); setTimeout(function(){ t.scrollIntoView({block:"start"}); },50); } }
+window.addEventListener("hashchange",deep);
+fit(); go(0,0); deep();
+})();
+</script>
+</body>
+</html>
